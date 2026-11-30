@@ -1,51 +1,7 @@
 {
   "version": "Sera Adaptive Evidence v1.0",
-  "updated_at": "2026-11-30T05:05:41.510702Z",
+  "updated_at": "2026-11-30T05:11:17.587915Z",
   "records": [
-    {
-      "key": "CRASH150N:day|1795790700|SELL",
-      "id": "CRASH150N:day",
-      "market": "Crash 150 Index",
-      "symbol": "CRASH150N",
-      "mode": "day",
-      "direction": "SELL",
-      "opened_epoch": 1795790700,
-      "setup_type": "GENERIC",
-      "regime": "TRENDING",
-      "confidence": 96,
-      "execution_score": 84.0,
-      "active_strategies": [
-        "SMC structure",
-        "Breakout + impulse",
-        "Momentum",
-        "FVG / Order Block",
-        "Trend memory",
-        "Volatility control",
-        "Boom/Crash guard",
-        "Family context confirmation",
-        "ADX / DMI trend strength",
-        "MACD momentum alignment",
-        "Donchian breakout",
-        "Trend efficiency ratio",
-        "HH/HL or LH/LL structure"
-      ],
-      "levels": {
-        "entry": 9462.56644,
-        "sl": 9483.27956,
-        "tp1": 9431.49676,
-        "tp2": 9412.854952,
-        "tp3": 9387.999208,
-        "tp4": 9363.143463999999,
-        "tp5": 9338.287719999998
-      },
-      "status": "resolved",
-      "created_at": "2026-11-27T15:03:51.105733Z",
-      "max_stage": 0,
-      "last_epoch": 1795817700,
-      "result": "LOSS",
-      "r": -1.0,
-      "resolved_epoch": 1795818600
-    },
     {
       "key": "1HZ15V:day|1795790700|SELL",
       "id": "1HZ15V:day",
@@ -23884,18 +23840,42 @@
       "created_at": "2026-11-30T04:49:12.072890Z",
       "max_stage": 0,
       "last_epoch": 1796013900
+    },
+    {
+      "key": "CRASH99:day|1796013900|SELL",
+      "id": "CRASH99:day",
+      "market": "Crash 99 Index",
+      "symbol": "CRASH99",
+      "mode": "day",
+      "direction": "SELL",
+      "opened_epoch": 1796013900,
+      "setup_type": "GENERIC",
+      "regime": "TRANSITION",
+      "confidence": 91,
+      "execution_score": 79.0,
+      "active_strategies": [
+        "SMC structure",
+        "Momentum",
+        "Trend memory",
+        "Volatility control",
+        "Boom/Crash guard",
+        "Family context confirmation",
+        "HH/HL or LH/LL structure"
+      ],
+      "levels": {
+        "entry": 95281.759,
+        "sl": 95428.458,
+        "tp1": 95061.71050000002,
+        "tp2": 94929.68140000002,
+        "tp3": 94753.64260000004,
+        "tp4": 94577.60380000004,
+        "tp5": 94401.56500000005
+      },
+      "status": "open",
+      "created_at": "2026-11-30T05:11:17.515964Z"
     }
   ],
   "profiles": {
-    "Crash 150 Index|day|GENERIC|TRENDING": {
-      "samples": 2,
-      "decisive_samples": 2,
-      "win_rate": 0.0,
-      "avg_r": -1.0,
-      "losses": 2,
-      "breakeven_or_flat": 0,
-      "wins": 0
-    },
     "Volatility 15 (1s) Index|day|BREAKOUT_CONTINUATION|TRENDING": {
       "samples": 4,
       "decisive_samples": 4,
@@ -24290,6 +24270,15 @@
       "avg_r": -0.5,
       "losses": 2,
       "breakeven_or_flat": 2,
+      "wins": 0
+    },
+    "Crash 150 Index|day|GENERIC|TRENDING": {
+      "samples": 1,
+      "decisive_samples": 1,
+      "win_rate": 0.0,
+      "avg_r": -1.0,
+      "losses": 1,
+      "breakeven_or_flat": 0,
       "wins": 0
     },
     "Volatility 90 (1s) Index|day|GENERIC|TRANSITION": {
@@ -24717,6 +24706,12 @@
     }
   },
   "strategy_profiles": {
+    "Trend following": {
+      "samples": 135,
+      "decisive_samples": 110,
+      "win_rate": 6.4,
+      "avg_r": -0.639
+    },
     "SMC structure": {
       "samples": 150,
       "decisive_samples": 94,
@@ -24734,12 +24729,6 @@
       "decisive_samples": 102,
       "win_rate": 20.6,
       "avg_r": -0.212
-    },
-    "FVG / Order Block": {
-      "samples": 150,
-      "decisive_samples": 93,
-      "win_rate": 20.4,
-      "avg_r": -0.221
     },
     "Trend memory": {
       "samples": 150,
@@ -24765,12 +24754,6 @@
       "win_rate": 21.3,
       "avg_r": -0.181
     },
-    "ADX / DMI trend strength": {
-      "samples": 142,
-      "decisive_samples": 111,
-      "win_rate": 7.2,
-      "avg_r": -0.611
-    },
     "MACD momentum alignment": {
       "samples": 150,
       "decisive_samples": 118,
@@ -24778,16 +24761,16 @@
       "avg_r": -0.595
     },
     "Donchian breakout": {
-      "samples": 144,
-      "decisive_samples": 113,
+      "samples": 143,
+      "decisive_samples": 112,
       "win_rate": 8.0,
-      "avg_r": -0.585
+      "avg_r": -0.582
     },
-    "Trend efficiency ratio": {
-      "samples": 120,
-      "decisive_samples": 94,
-      "win_rate": 6.4,
-      "avg_r": -0.606
+    "Bollinger squeeze release": {
+      "samples": 98,
+      "decisive_samples": 82,
+      "win_rate": 6.1,
+      "avg_r": -0.666
     },
     "HH/HL or LH/LL structure": {
       "samples": 150,
@@ -24795,17 +24778,23 @@
       "win_rate": 21.6,
       "avg_r": -0.16
     },
-    "Trend following": {
-      "samples": 135,
-      "decisive_samples": 110,
-      "win_rate": 6.4,
-      "avg_r": -0.639
+    "FVG / Order Block": {
+      "samples": 150,
+      "decisive_samples": 93,
+      "win_rate": 20.4,
+      "avg_r": -0.221
     },
-    "Bollinger squeeze release": {
-      "samples": 98,
-      "decisive_samples": 82,
-      "win_rate": 6.1,
-      "avg_r": -0.666
+    "ADX / DMI trend strength": {
+      "samples": 141,
+      "decisive_samples": 110,
+      "win_rate": 7.3,
+      "avg_r": -0.609
+    },
+    "Trend efficiency ratio": {
+      "samples": 119,
+      "decisive_samples": 93,
+      "win_rate": 6.5,
+      "avg_r": -0.603
     },
     "Break & retest": {
       "samples": 1,
