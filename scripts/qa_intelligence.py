@@ -68,8 +68,8 @@ check("market order blocked below 80 percent conditions", not market_allowed("SE
 # adaptive evidence self-test contract
 from pathlib import Path
 adaptive = Path("scripts/adaptive_evidence.py").read_text(encoding="utf-8")
-check("adaptive evidence engine present", "Sera Adaptive Evidence v1.0" in adaptive)
-check("adaptive evidence cannot manufacture trades", "cannot create or reverse a BUY/SELL" in adaptive)
+check("adaptive evidence engine present", "Sera Adaptive Evidence v1." in adaptive)
+check("adaptive evidence cannot manufacture trades", ("never creates or reverses a BUY/SELL" in adaptive or "cannot create or reverse a BUY/SELL" in adaptive))
 check("adaptive evidence has conservative downgrade", "WAIT_CONFIRMATION" in adaptive)
 check("adaptive evidence minimum sample gate", 'sample_size"]<12' in adaptive or 'sample_size"] < 12' in adaptive)
 check("adaptive evidence tracks strategy reliability", "strategy_profiles" in adaptive)

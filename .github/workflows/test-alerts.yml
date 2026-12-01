@@ -1,0 +1,26 @@
+name: Sera Test Alerts (Telegram + Gmail)
+
+# Lancer à la main (Actions > Sera Test Alerts > Run workflow) après avoir ajouté les secrets :
+# TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, GMAIL_ALERT_FROM, GMAIL_APP_PASSWORD, GMAIL_ALERT_TO.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Send a test alert
+        env:
+          GMAIL_ALERT_FROM: ${{ secrets.GMAIL_ALERT_FROM }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_ALERT_TO: ${{ secrets.GMAIL_ALERT_TO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/send_gmail_alerts.py --test

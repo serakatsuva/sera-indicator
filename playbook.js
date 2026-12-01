@@ -8,7 +8,7 @@
   const pct=v=>Number.isFinite(Number(v))?`${Number(v).toLocaleString("fr-FR",{maximumFractionDigits:1})} %`:"—";
   const rr=v=>Number.isFinite(Number(v))?`${Number(v)>=0?"+":""}${Number(v).toLocaleString("fr-FR",{maximumFractionDigits:2})} R`:"—";
   const price=v=>{const n=Number(v);if(!Number.isFinite(n)||n<=0)return "—";return n.toLocaleString("fr-FR",{maximumFractionDigits:n>=1000?2:n>=10?3:5});};
-  let signals=null,stats=null,known=null;
+  let signals=null,stats=null,known=null,live=null;
 
   async function load(name){
     for(const url of [`${RAW}${name}?t=${Date.now()}`,`./data/${name}?t=${Date.now()}`]){
@@ -71,6 +71,17 @@
     if($("pbPeriod"))$("pbPeriod").textContent=period?`Mesuré du ${period.from} au ${period.to} sur l’historique réel Deriv, avec la gestion de l’EA (50 % à TP1 puis point mort).`:"";
   }
 
+  function renderLive(){
+    const box=$("lpTable");if(!box)return;
+    const rows=(live?.buckets||[]).filter(b=>b.episodes>=3);
+    if(!rows.length){box.innerHTML=`<p class="wt-empty">Pas encore assez de signaux résolus pour mesurer.</p>`;return;}
+    const cls=s=>s==="BLOQUÉ"?"blocked":s==="ACTIF"?"active":"learning";
+    box.innerHTML=`<table><thead><tr><th>Famille</th><th>Sens</th><th>Mode</th><th>Épisodes</th><th>Gagnants</th><th>Perdants</th><th>R moyen</th><th>Statut</th></tr></thead><tbody>${
+      rows.map(b=>`<tr data-lp="${esc(b.family)}|${esc(b.direction)}|${esc(b.mode)}"><td>${esc(b.family)}</td><td class="${b.direction==="BUY"?"buy":"sell"}">${esc(b.direction)}</td><td>${esc(b.mode)}</td><td>${esc(b.episodes)}</td><td>${pct(b.win_pct)}</td><td>${pct(b.loss_pct)}</td><td>${rr(b.avg_r)}</td><td><span class="lp-status ${cls(b.status)}">${esc(b.status)}</span></td></tr>`).join("")
+    }</tbody></table>`;
+    if($("lpUpdated"))$("lpUpdated").textContent=live?.updated_at?`Mis à jour : ${new Date(live.updated_at).toLocaleString("fr-FR")}. Résultats passés, aucune garantie.`:"";
+  }
+
   function voiceSignal(m){
     return {broker:"Deriv",market:m.market,mode:"swing",verdict:m.final_verdict,confidence:m.final_confidence,
       entry:m.levels?.entry,sl:m.levels?.sl,tp1:m.levels?.tp1,tp2:m.levels?.tp2,tp3:m.levels?.tp3};
@@ -87,10 +98,12 @@
   }
 
   async function refresh(){
-    const [s,st]=await Promise.all([load("playbook-signals.json"),stats?Promise.resolve(stats):load("playbook-stats.json")]);
+    const [s,st,lp]=await Promise.all([load("playbook-signals.json"),stats?Promise.resolve(stats):load("playbook-stats.json"),load("live-precision.json")]);
     if(s)signals=s;
     if(st)stats=st;
+    if(lp)live=lp;
     render();
+    renderLive();
     announce();
   }
 

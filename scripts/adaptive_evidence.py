@@ -11,7 +11,7 @@ from typing import Any
 DEFAULT_SIGNALS=Path("data/signals.json")
 DEFAULT_CANDLES=Path("/tmp/sera-candles.json")
 DEFAULT_MEMORY=Path("data/adaptive-evidence.json")
-VERSION="Sera Adaptive Evidence v1.0"
+VERSION="Sera Adaptive Evidence v1.1"
 MAX_RECORDS=600
 
 
@@ -281,14 +281,38 @@ def structural_block(row:dict[str,Any])->dict[str,Any]|None:
     return None
 
 
-def apply_precision_gate(row:dict[str,Any])->bool:
-    """Demote BUY/SELL to ATTENDRE on markets where the generic engine has a measured negative expectancy."""
-    block=structural_block(row)
-    if not block or row.get("mode") not in {"day","swing"}:
-        return False
+# Sens de la dérive intégré au générateur (identique à scripts/drift-playbook.mjs · driftProfile).
+# Mesure en direct (journal du 28/11 au 01/12/2026) : les 91 signaux du moteur générique sur Boom/Crash étaient TOUS
+# à contre-sens de la dérive (Crash en SELL, Boom en BUY) : 66 pertes, -0,65 R / signal. Seul le Drift Playbook
+# (dans le sens de la dérive, mesuré sur 1 an : 3 156 trades, +0,07 R) doit trader ces indices dans ce sens-là.
+def drift_side(name:Any)->str|None:
+    n=str(name or "").upper().replace(" ","").replace("_","")
+    if "SWITCHX" in n or "BREAKX" in n or "TRENDX" in n:
+        return None
+    if "BOOM" in n or "GAINX" in n:
+        return "SELL"
+    if "CRASH" in n or "PAINX" in n:
+        return "BUY"
+    return None
+
+
+def drift_block(row:dict[str,Any])->dict[str,Any]|None:
+    side=drift_side(row.get("market"))
+    verdict=row.get("final_verdict")
+    if not side or verdict not in {"BUY","SELL"} or verdict==side:
+        return None
+    return {
+        "id":"against_drift","label":"Contre la dérive",
+        "trades":91,"avg_r":-0.649,"total_r":-59.1,
+        "reason":(f"Signal {verdict} à contre-sens de la dérive de l'indice (dérive = {side}). "
+                  "Mesure en direct : 91 signaux de ce type, -0,65 R en moyenne. Seul le Drift Playbook trade ces indices, dans le sens de la dérive."),
+    }
+
+
+def demote(row:dict[str,Any],block:dict[str,Any])->None:
     row["precision_gate"]={
         "id":block["id"],"blocked":True,"label":block["label"],"reason":block["reason"],
-        "trades":block["trades"],"avg_r":block["avg_r"],"total_r":block["total_r"],
+        "trades":block.get("trades"),"avg_r":block.get("avg_r"),"total_r":block.get("total_r"),
     }
     if row.get("final_verdict") in {"BUY","SELL"}:
         row["final_verdict"]="ATTENDRE"
@@ -304,11 +328,104 @@ def apply_precision_gate(row:dict[str,Any])->bool:
     if isinstance(engine,dict):
         engine["setup_detected"]=False
         engine["detected_side"]="NEUTRE"
+
+
+def apply_precision_gate(row:dict[str,Any])->bool:
+    """Demote BUY/SELL to ATTENDRE on markets where the generic engine has a measured negative expectancy."""
+    if row.get("mode") not in {"day","swing"}:
+        return False
+    block=structural_block(row) or drift_block(row)
+    if not block:
+        return False
+    demote(row,block)
     return True
 
 
-def apply_evidence(row:dict[str,Any],profiles:dict[str,Any],strategy_profiles:dict[str,Any]):
-    apply_precision_gate(row)
+# ---------------------------------------------------------------------------------------------
+# Filtre de preuve en direct (meta-filtre) : famille d'indices × sens × mode.
+# Les signaux du même marché répétés à chaque bougie sont regroupés en ÉPISODES (sinon un seul mauvais trade compte 20 fois).
+# Un groupe est BLOQUÉ (BUY/SELL -> ATTENDRE) quand il perd de façon statistiquement nette : >= 12 épisodes,
+# R moyen <= -0,25 et t <= -2. Il se rouvre tout seul dès que les nouveaux résultats remontent. Les signaux bloqués
+# continuent d'être suivis "à blanc" (journalisés avant le filtre) pour que la mesure reste vivante.
+EVIDENCE_MIN_EPISODES=12
+EVIDENCE_MAX_AVG_R=-0.25
+EVIDENCE_MAX_T=-2.0
+EPISODE_GAP=3*3600
+
+
+def market_family(name:Any)->str:
+    n=str(name or "")
+    u=n.upper()
+    if "/" in n:
+        return "Forex"
+    for key,label in (("BASKET","Basket"),("BOOM","Boom"),("CRASH","Crash"),("GAINX","GainX"),("PAINX","PainX"),
+                      ("BULL MARKET","Bull/Bear"),("BEAR MARKET","Bull/Bear"),("JUMP","Jump"),("STEP","Step"),
+                      ("RANGE BREAK","Range Break"),("VOLATILITY","Volatility")):
+        if key in u:
+            return label
+    return n.split(" ")[0] if n else "?"
+
+
+def bucket_key(market:Any,direction:Any,mode:Any)->str:
+    return f"{market_family(market)}|{direction}|{mode}"
+
+
+def episodes(records:list[dict[str,Any]])->list[dict[str,Any]]:
+    out=[]; last:dict[tuple,dict[str,Any]]={}
+    for r in sorted((r for r in records if r.get("status")=="resolved"),key=lambda r:int(r.get("opened_epoch") or 0)):
+        k=(r.get("id"),r.get("direction"))
+        opened=int(r.get("opened_epoch") or 0)
+        ep=last.get(k)
+        if ep and opened-ep["last_opened"]<=EPISODE_GAP:
+            ep["rs"].append(num(r.get("r"))); ep["last_opened"]=opened
+        else:
+            ep={"bucket":bucket_key(r.get("market"),r.get("direction"),r.get("mode")),"rs":[num(r.get("r"))],"last_opened":opened}
+            out.append(ep); last[k]=ep
+    return out
+
+
+def build_live_precision(records:list[dict[str,Any]])->dict[str,Any]:
+    grouped:dict[str,list[float]]={}
+    for ep in episodes(records):
+        grouped.setdefault(ep["bucket"],[]).append(sum(ep["rs"])/len(ep["rs"]))
+    buckets={}
+    for key,rs in grouped.items():
+        n=len(rs); mean=sum(rs)/n
+        sd=math.sqrt(sum((x-mean)**2 for x in rs)/(n-1)) if n>1 else 0.0
+        t=mean/(sd/math.sqrt(n)) if sd>0 else (0.0 if mean==0 else math.copysign(9.9,mean))
+        blocked=n>=EVIDENCE_MIN_EPISODES and mean<=EVIDENCE_MAX_AVG_R and t<=EVIDENCE_MAX_T
+        family,direction,mode=key.split("|")
+        buckets[key]={
+            "family":family,"direction":direction,"mode":mode,"episodes":n,
+            "win_pct":round(100*sum(1 for x in rs if x>0)/n,1),
+            "loss_pct":round(100*sum(1 for x in rs if x<0)/n,1),
+            "avg_r":round(mean,3),"t":round(t,2),
+            "status":"BLOQUÉ" if blocked else ("APPRENTISSAGE" if n<EVIDENCE_MIN_EPISODES else "ACTIF"),
+        }
+    return buckets
+
+
+def evidence_block(row:dict[str,Any],live:dict[str,Any])->dict[str,Any]|None:
+    verdict=row.get("final_verdict")
+    if verdict not in {"BUY","SELL"}:
+        return None
+    b=live.get(bucket_key(row.get("market"),verdict,row.get("mode")))
+    if not b or b["status"]!="BLOQUÉ":
+        return None
+    return {
+        "id":"live_evidence","label":f"{b['family']} {verdict} ({row.get('mode')})",
+        "trades":b["episodes"],"avg_r":b["avg_r"],"total_r":round(b["avg_r"]*b["episodes"],1),
+        "reason":(f"Résultats réels récents de ce type de signal ({b['family']} {verdict}, {row.get('mode')}) : "
+                  f"{b['episodes']} épisodes, {b['win_pct']} % gagnants, {b['avg_r']:+.2f} R en moyenne (t = {b['t']}). "
+                  "Signal suspendu jusqu'à ce que les résultats remontent."),
+    }
+
+
+def apply_evidence(row:dict[str,Any],profiles:dict[str,Any],strategy_profiles:dict[str,Any],live:dict[str,Any]|None=None):
+    if not apply_precision_gate(row) and live and row.get("mode") in {"day","swing"}:
+        block=evidence_block(row,live)
+        if block:
+            demote(row,block)
     pseudo={
         "market":row.get("market"),"mode":row.get("mode"),
         "setup_type":((row.get("decision_engine") or {}).get("setup_type") or "GENERIC"),
@@ -360,18 +477,22 @@ def run(signals_path:Path,candles_path:Path,memory_path:Path):
             record.update(outcome)
 
     known={str(r.get("key")) for r in records}
+    # Un seul suivi ouvert par marché et par sens : le même signal répété à chaque bougie n'est plus compté plusieurs fois.
+    open_ids={(r.get("id"),r.get("direction")) for r in records if r.get("status")=="open"}
     for row in signals.get("markets") or []:
         record=record_from_row(row)
-        if record and record["key"] not in known:
+        if record and record["key"] not in known and (record["id"],record["direction"]) not in open_ids:
+            open_ids.add((record["id"],record["direction"]))
             records.append(record)
             known.add(record["key"])
 
     records=sorted(records,key=lambda r:int(r.get("opened_epoch") or 0))[-MAX_RECORDS:]
     profiles=build_profiles(records)
     strategy_profiles=build_strategy_profiles(records)
+    live=build_live_precision(records)
 
     for row in signals.get("markets") or []:
-        apply_evidence(row,profiles,strategy_profiles)
+        apply_evidence(row,profiles,strategy_profiles,live)
 
     signals["adaptive_learning"]={
         "version":VERSION,
@@ -379,17 +500,25 @@ def run(signals_path:Path,candles_path:Path,memory_path:Path):
         "resolved_records":sum(1 for r in records if r.get("status")=="resolved"),
         "profiles":len(profiles),
         "strategy_profiles":len(strategy_profiles),
-        "policy":"Evidence may modestly adjust confidence/execution scores and can downgrade EXECUTE_NOW. It cannot create or reverse a BUY/SELL.",
+        "policy":"Evidence may modestly adjust confidence/execution scores and can downgrade EXECUTE_NOW. A family × direction that loses with t <= -2 over >= 12 episodes is suspended (BUY/SELL -> ATTENDRE). It never creates or reverses a BUY/SELL.",
+    }
+    signals["live_precision"]={
+        "version":VERSION,
+        "updated_at":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
+        "rules":{"min_episodes":EVIDENCE_MIN_EPISODES,"max_avg_r":EVIDENCE_MAX_AVG_R,"max_t":EVIDENCE_MAX_T},
+        "buckets":sorted(live.values(),key=lambda b:(-b["episodes"],b["family"])),
     }
     signals["model"]=str(signals.get("model") or "Sera")+" + Adaptive Evidence"
 
     save(signals_path,signals)
+    save(signals_path.parent/"live-precision.json",signals["live_precision"])
     save(memory_path,{
         "version":VERSION,
         "updated_at":datetime.now(timezone.utc).isoformat().replace("+00:00","Z"),
         "records":records,
         "profiles":profiles,
         "strategy_profiles":strategy_profiles,
+        "live_precision":live,
     })
 
 
@@ -422,6 +551,27 @@ def self_test():
     assert gated["setup_detected"]==0 and gated["precision_gate"]["blocked"] is True
     free={"market":"Boom 300 Index","mode":"day","final_verdict":"SELL","execution_state":"EXECUTE_NOW"}
     assert not apply_precision_gate(free) and free["final_verdict"]=="SELL" and "precision_gate" not in free
+    against={"market":"Crash 500 Index","mode":"day","final_verdict":"SELL","execution_state":"EXECUTE_NOW"}
+    assert apply_precision_gate(against) and against["final_verdict"]=="ATTENDRE" and against["precision_gate"]["id"]=="against_drift"
+    withd={"market":"Crash 500 Index","mode":"day","final_verdict":"BUY","execution_state":"EXECUTE_NOW"}
+    assert not apply_precision_gate(withd) and withd["final_verdict"]=="BUY"
+    assert drift_side("SwitchX 600")is None and drift_side("Boom 1000 Index")=="SELL" and drift_side("PainX 400")=="BUY"
+    # live evidence: 15 losing episodes (each repeated 3 times inside 1 h) -> blocked; repeats do not inflate n
+    recs=[]
+    for e in range(15):
+        for k in range(3):
+            recs.append({"id":f"V{e}:day","market":"Volatility 25 Index","mode":"day","direction":"SELL","status":"resolved",
+                         "opened_epoch":e*100000+k*900,"r":-1.0 if e%5 else 0.0})
+    live=build_live_precision(recs)
+    b=live["Volatility|SELL|day"]
+    assert b["episodes"]==15 and b["status"]=="BLOQUÉ", b
+    row={"market":"Volatility 25 (1s) Index","mode":"day","final_verdict":"SELL","execution_state":"EXECUTE_NOW","execution":{"state":"EXECUTE_NOW"}}
+    apply_evidence(row,{},{},live)
+    assert row["final_verdict"]=="ATTENDRE" and row["precision_gate"]["id"]=="live_evidence"
+    buy={"market":"Volatility 25 Index","mode":"day","final_verdict":"BUY","execution_state":"EXECUTE_NOW"}
+    apply_evidence(buy,{},{},live)
+    assert buy["final_verdict"]=="BUY"
+    assert market_family("EUR/USD")=="Forex" and market_family("Volatility 10 (1s) Index")=="Volatility"
     print(VERSION+" self-test passed")
 
 

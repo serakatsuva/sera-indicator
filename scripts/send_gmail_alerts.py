@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 SIGNALS = Path(os.getenv("SERA_SIGNALS_PATH", "data/signals.json"))
+PLAYBOOK = Path(os.getenv("SERA_PLAYBOOK_PATH", "data/playbook-signals.json"))
 STATE = Path(os.getenv("SERA_EMAIL_STATE_PATH", "data/email-alert-state.json"))
 
 
@@ -63,6 +64,30 @@ def is_alertable(row: dict[str, Any]) -> bool:
         and float(engine.get("consensus") or 0) >= 72
         and float(engine.get("condition_pass_percent") or 0) >= 80
         and isinstance(row.get("setup_entry_plan"), dict)
+    )
+
+
+def playbook_alertable(row: dict[str, Any]) -> bool:
+    """Drift Playbook en mode précision (balayage de liquidité) : la seule stratégie mesurée positive sur 1 an."""
+    return (
+        row.get("final_verdict") in ("BUY", "SELL")
+        and bool(row.get("liquidity_sweep"))
+        and isinstance(row.get("levels"), dict)
+    )
+
+
+def playbook_fingerprint(row: dict[str, Any]) -> str:
+    return "|".join([str(row.get("final_verdict") or ""), str(row.get("closed_at") or "")])
+
+
+def playbook_row(row: dict[str, Any]) -> str:
+    lv = row.get("levels") or {}
+    me = row.get("measured_precision") or row.get("measured") or {}
+    return (
+        f"{row.get('market','—')} — DÉRIVE {row.get('final_verdict','—')} (mode précision SMC)\n"
+        f"Entrée {fmt(lv.get('entry'))} | SL {fmt(lv.get('sl'))}\n"
+        f"TP1 {fmt(lv.get('tp1'))} (50 % + stop à l'entrée) | TP2 {fmt(lv.get('tp2'))} | TP3 {fmt(lv.get('tp3'))}\n"
+        f"Mesuré sur cet indice : TP1 {me.get('tp1_rate','—')} % · {me.get('expectancy_r','—')} R / trade · {me.get('trades','—')} trades"
     )
 
 
@@ -149,7 +174,7 @@ def short_row(row: dict[str, Any]) -> str:
     )
 
 
-def main():
+def main(test: bool = False):
     sender = os.getenv("GMAIL_ALERT_FROM", "").strip()
     password = os.getenv("GMAIL_APP_PASSWORD", "").strip()
     recipient = os.getenv("GMAIL_ALERT_TO", "").strip()
@@ -161,6 +186,27 @@ def main():
 
     if not email_on and not tg_on:
         print("Sera alert: neither Gmail nor Telegram secrets configured; skipping delivery.")
+        return
+
+    if test:
+        text = ("Sera Indicator — message de test.\n\nSi vous lisez ceci, les alertes Swing et Drift Playbook "
+                "arriveront ici automatiquement (cycle d'analyse toutes les ~5 min).")
+        if email_on:
+            try:
+                send_email(sender, password, recipient, "Sera Indicator · test d'alerte", text)
+                print("Sera test: Gmail OK.")
+            except Exception as exc:
+                print(f"Sera test: Gmail FAILED ({exc.__class__.__name__}: {exc}).")
+        else:
+            print("Sera test: Gmail not configured (GMAIL_ALERT_FROM / GMAIL_APP_PASSWORD / GMAIL_ALERT_TO).")
+        if tg_on:
+            try:
+                send_telegram(tg_token, tg_chat, text)
+                print("Sera test: Telegram OK.")
+            except Exception as exc:
+                print(f"Sera test: Telegram FAILED ({exc.__class__.__name__}: {exc}).")
+        else:
+            print("Sera test: Telegram not configured (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID).")
         return
 
     signals = load(SIGNALS, {})
@@ -178,6 +224,42 @@ def main():
         current[setup_id] = fingerprint
         if previous.get(setup_id) != fingerprint:
             changed.append(row)
+
+    playbook = load(PLAYBOOK, {})
+    pb_changed = []
+    for row in playbook.get("markets") or []:
+        if not playbook_alertable(row):
+            continue
+        setup_id = "pb:" + str(row.get("id") or row.get("symbol"))
+        fingerprint = playbook_fingerprint(row)
+        current[setup_id] = fingerprint
+        if previous.get(setup_id) != fingerprint:
+            pb_changed.append(row)
+
+    if pb_changed:
+        pb_text = "Sera · Drift Playbook (stratégie mesurée)\n\n" + "\n\n".join(playbook_row(r) for r in pb_changed)
+        pb_text += "\n\nRésultats passés mesurés, aucun gain garanti."
+        pb_ok = False
+        if tg_on:
+            try:
+                send_telegram(tg_token, tg_chat, pb_text); pb_ok = True
+                print(f"Sera Telegram playbook alert: sent {len(pb_changed)} signal(s).")
+            except Exception as exc:
+                print(f"Sera Telegram playbook alert: FAILED ({exc.__class__.__name__}).")
+        if email_on:
+            try:
+                subject = f"Sera Drift · {pb_changed[0].get('market','')} · {pb_changed[0].get('final_verdict','')}" if len(pb_changed) == 1 \
+                    else f"Sera Drift · {len(pb_changed)} signaux"
+                send_email(sender, password, recipient, subject, pb_text); pb_ok = True
+            except Exception as exc:
+                print(f"Sera Gmail playbook alert: FAILED ({exc.__class__.__name__}).")
+        if not pb_ok:  # réessayer au prochain cycle
+            for r in pb_changed:
+                setup_id = "pb:" + str(r.get("id") or r.get("symbol"))
+                if setup_id in previous:
+                    current[setup_id] = previous[setup_id]
+                else:
+                    current.pop(setup_id, None)
 
     if not changed:
         print("Sera Gmail alert: no new or changed Swing setups.")
@@ -234,4 +316,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(test="--test" in sys.argv)

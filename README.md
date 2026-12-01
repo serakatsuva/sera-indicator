@@ -1,5 +1,17 @@
 # Sera Indicator
 
+## Précision en direct et alertes (2026-12-01)
+
+- **Filtre anti-dérive** : un signal du moteur général à contre-sens de la dérive (Crash/PainX en SELL, Boom/GainX en BUY)
+  passe en ATTENDRE. Mesure en direct : 91 signaux de ce type, tous à contre-sens, −0,65 R en moyenne.
+- **Filtre de preuve en direct** (`scripts/adaptive_evidence.py` v1.1) : chaque BUY/SELL est suivi jusqu'au SL / TP / expiration ;
+  les répétitions d'un même signal forment un seul épisode. Une famille × sens × mode qui perd nettement
+  (≥ 12 épisodes, ≤ −0,25 R, t ≤ −2) est suspendue, puis rouverte dès que les résultats remontent. Tableau dans l'onglet
+  « Stratégie mesurée » (`data/live-precision.json`). Les EA reçoivent le blocage via `precision_gate` (aucune version d'EA changée).
+- **Alertes** Telegram + Gmail : signaux Swing haute conviction **et** signaux Drift Playbook en mode précision.
+  Secrets GitHub à ajouter (Settings → Secrets and variables → Actions) : `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`,
+  `GMAIL_ALERT_FROM`, `GMAIL_APP_PASSWORD`, `GMAIL_ALERT_TO`. Vérifier avec le workflow « Sera Test Alerts ».
+
 ## Kit MT5 — un robot et un indicateur par plateforme
 
 | Plateforme | Robot Swing (trade automatique) | Indicateur graphique |
