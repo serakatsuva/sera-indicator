@@ -377,6 +377,39 @@ def follow_trades(state: dict[str, Any], signals: dict[str, Any], playbook: dict
     return msgs
 
 
+# ---------------------------------------------------------------------------------------------
+# Point de situation Telegram toutes les heures : ce qui est en attente 🟠, les trades en cours 🟢 et leur avancement.
+RECAP_MINUTES = int(os.getenv("SERA_RECAP_MINUTES", "60"))
+STAGE_TEXT = {0: "entrée prise, ni TP ni SL", 1: "TP1 atteint, stop à l'entrée", 2: "TP2 atteint, stop sur TP1"}
+
+
+def recap_message(signals: dict[str, Any], playbook: dict[str, Any], state: dict[str, Any], now: int) -> str:
+    from datetime import datetime, timedelta, timezone
+    local = datetime.fromtimestamp(now, timezone.utc) + timedelta(hours=1)  # heure de Kinshasa / Lagos
+    pending = [it for it in watch_items(signals, playbook).values() if it["status"] == "PENDING"]
+    trades = list((state.get("trades") or {}).values())
+    lines = [f"📋 Sera · point de situation ({local:%H:%M})", ""]
+    lines.append("🟠 En attente de validation :")
+    lines += [f"• {it['title']} — {it['levels']}" for it in pending] or ["• aucun pour le moment"]
+    lines += ["", "🟢 Trades en cours :"]
+    lines += [f"• {t['market']} {t['side']} — entrée {fmt(t['entry'])}, SL {fmt(t['sl'])} — {STAGE_TEXT.get(t['stage'], '')}" for t in trades] or ["• aucun"]
+    watched = len(signals.get("markets") or []) + len(playbook.get("markets") or [])
+    lines += ["", f"Surveillance active : {watched} analyses à chaque cycle (~5 min). Prochain point dans {RECAP_MINUTES} min."]
+    return "\n".join(lines)
+
+
+def maybe_recap(tg_token: str, tg_chat: str, signals: dict[str, Any], playbook: dict[str, Any], state: dict[str, Any], now: int) -> None:
+    last = int(state.get("last_recap") or 0)
+    if now - last < RECAP_MINUTES * 60 - 90:
+        return
+    try:
+        send_telegram(tg_token, tg_chat, recap_message(signals, playbook, state, now))
+        state["last_recap"] = now
+        print("Sera Telegram recap: sent.")
+    except Exception as exc:
+        print(f"Sera Telegram recap: FAILED ({exc.__class__.__name__}).")
+
+
 def main(test: bool = False):
     sender = os.getenv("GMAIL_ALERT_FROM", "").strip()
     password = os.getenv("GMAIL_APP_PASSWORD", "").strip()
@@ -427,6 +460,7 @@ def main(test: bool = False):
                 print(f"Sera Telegram follow: sent {len(follow_msgs)} update(s).")
             except Exception as exc:
                 print(f"Sera Telegram follow: FAILED ({exc.__class__.__name__}).")
+        maybe_recap(tg_token, tg_chat, signals, playbook, state, int(time.time()))
     watch_state = state.get("watch") or {}
 
     changed = []
