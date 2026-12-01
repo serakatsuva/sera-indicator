@@ -174,6 +174,88 @@ def short_row(row: dict[str, Any]) -> str:
     )
 
 
+# ---------------------------------------------------------------------------------------------
+# Suivi Telegram des signaux : 🟠 en attente (se forme, ne pas entrer), 🟢 validé, ⚪ annulé.
+# Un message seulement quand un signal apparaît ou change d'état (pas de répétition toutes les 5 min).
+# Le moteur général "day" (perdant en mesure directe) et les signaux bloqués par le filtre de précision sont exclus.
+
+def _levels_text(entry: Any, sl: Any, tp1: Any) -> str:
+    return f"Entrée {fmt(entry)} | SL {fmt(sl)} | TP1 {fmt(tp1)}"
+
+
+def watch_items(signals: dict[str, Any], playbook: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    items: dict[str, dict[str, Any]] = {}
+    for row in playbook.get("markets") or []:
+        side = row.get("final_verdict")
+        if side not in ("BUY", "SELL") or not isinstance(row.get("levels"), dict):
+            continue
+        lv = row["levels"]
+        validated = bool(row.get("liquidity_sweep"))
+        items["pb:" + str(row.get("id") or row.get("symbol"))] = {
+            "status": "VALID" if validated else "PENDING",
+            "title": f"{row.get('market','—')} · {side} · Dérive",
+            "detail": ("Balayage de liquidité confirmé (mode précision)." if validated
+                       else "Repli dans le sens de la dérive en cours : attendre le balayage de liquidité."),
+            "levels": _levels_text(lv.get("entry"), lv.get("sl"), lv.get("tp1")),
+            "fp": f"{side}|{row.get('closed_at')}",
+        }
+    for row in signals.get("markets") or []:
+        if row.get("mode") != "swing" or (row.get("precision_gate") or {}).get("blocked"):
+            continue
+        engine = row.get("decision_engine") or {}
+        side = row.get("final_verdict") if row.get("final_verdict") in ("BUY", "SELL") else (
+            row.get("setup_direction") if row.get("setup_direction") in ("BUY", "SELL") else engine.get("detected_side"))
+        if side not in ("BUY", "SELL"):
+            continue
+        plan = row.get("setup_entry_plan") or {}
+        lv = row.get("levels") or row.get("projected_levels") or {}
+        validated = is_alertable(row)
+        items["sw:" + str(row.get("id") or row.get("symbol"))] = {
+            "status": "VALID" if validated else "PENDING",
+            "title": f"{row.get('market','—')} · {side} · Swing H1/H4/D1",
+            "detail": (f"Confirmé {engine.get('confirmation_progress','—')} · état {row.get('execution_state','—')}." if validated else
+                       f"Confirmation {engine.get('confirmation_progress','—')} · score {engine.get('score','—')} · conditions {engine.get('condition_pass_percent','—')} %."),
+            "levels": _levels_text(plan.get("suggested_entry") or lv.get("entry"), lv.get("sl"), lv.get("tp1")),
+            "fp": f"{side}",
+        }
+    return items
+
+
+def watch_message(current: dict[str, dict[str, Any]], previous: dict[str, str]) -> str | None:
+    """previous: key -> 'STATUS|fp'. Returns the Telegram text for what changed, or None."""
+    blocks = []
+    for key, it in current.items():
+        token = f"{it['status']}|{it['fp']}|{it['title']}"
+        if previous.get(key) == token:
+            continue
+        if it["status"] == "VALID":
+            continue  # les signaux validés partent dans l'alerte détaillée 🟢 (Swing / Drift Playbook)
+        else:
+            blocks.append(f"🟠 EN ATTENTE — {it['title']}\n{it['detail']}\n{it['levels']}\nNe pas entrer avant 🟢.")
+    for key, token in previous.items():
+        if key not in current and token.startswith("PENDING"):
+            parts = token.split("|", 2)
+            name = parts[2] if len(parts) == 3 else key.split(":", 1)[1]
+            blocks.append(f"⚪ ANNULÉ — {name} : le signal en attente a disparu sans validation.")
+    if not blocks:
+        return None
+    return "Sera Indicator · suivi des signaux\n\n" + "\n\n".join(blocks) + "\n\nRésultats non garantis."
+
+
+def run_watch(tg_token: str, tg_chat: str, signals: dict[str, Any], playbook: dict[str, Any], state: dict[str, Any]) -> None:
+    previous = state.get("watch") or {}
+    current = watch_items(signals, playbook)
+    text = watch_message(current, previous)
+    if text:
+        try:
+            send_telegram(tg_token, tg_chat, text)
+            print(f"Sera Telegram watch: sent ({text.count('🟠 EN ATTENTE')} en attente, {text.count('⚪ ANNULÉ')} annulé).")
+        except Exception as exc:
+            print(f"Sera Telegram watch: FAILED ({exc.__class__.__name__}).")
+            return
+    state["watch"] = {k: f"{v['status']}|{v['fp']}|{v['title']}" for k, v in current.items()}
+
+
 def main(test: bool = False):
     sender = os.getenv("GMAIL_ALERT_FROM", "").strip()
     password = os.getenv("GMAIL_APP_PASSWORD", "").strip()
@@ -213,6 +295,10 @@ def main(test: bool = False):
     markets = signals.get("markets") or []
     state = load(STATE, {"setups": {}})
     previous = state.get("setups") or {}
+    playbook = load(PLAYBOOK, {})
+    if tg_on:
+        run_watch(tg_token, tg_chat, signals, playbook, state)
+    watch_state = state.get("watch") or {}
 
     changed = []
     current = {}
@@ -225,7 +311,6 @@ def main(test: bool = False):
         if previous.get(setup_id) != fingerprint:
             changed.append(row)
 
-    playbook = load(PLAYBOOK, {})
     pb_changed = []
     for row in playbook.get("markets") or []:
         if not playbook_alertable(row):
@@ -237,7 +322,7 @@ def main(test: bool = False):
             pb_changed.append(row)
 
     if pb_changed:
-        pb_text = "Sera · Drift Playbook (stratégie mesurée)\n\n" + "\n\n".join(playbook_row(r) for r in pb_changed)
+        pb_text = "🟢 Sera · Drift Playbook (stratégie mesurée)\n\n" + "\n\n".join(playbook_row(r) for r in pb_changed)
         pb_text += "\n\nRésultats passés mesurés, aucun gain garanti."
         pb_ok = False
         if tg_on:
@@ -263,7 +348,7 @@ def main(test: bool = False):
 
     if not changed:
         print("Sera Gmail alert: no new or changed Swing setups.")
-        save(STATE, {"updated_at": signals.get("updated_at"), "setups": current})
+        save(STATE, {"updated_at": signals.get("updated_at"), "setups": current, "watch": watch_state})
         return
 
     actionable = sorted(
@@ -304,7 +389,7 @@ def main(test: bool = False):
             print(f"Sera Gmail alert: FAILED ({exc.__class__.__name__}).")
     if tg_on:
         try:
-            text = subject + "\n\n" + "\n\n".join(short_row(row) for row in actionable)
+            text = "🟢 " + subject + "\n\n" + "\n\n".join(short_row(row) for row in actionable)
             text += "\n\nAucun gain n'est garanti. Verifier l'etat d'entree avant d'agir."
             send_telegram(tg_token, tg_chat, text)
             delivered = True
@@ -312,7 +397,7 @@ def main(test: bool = False):
         except Exception as exc:
             print(f"Sera Telegram alert: FAILED ({exc.__class__.__name__}).")
     if delivered:   # sinon on réessaie au prochain cycle au lieu de perdre le signal
-        save(STATE, {"updated_at": signals.get("updated_at"), "setups": current})
+        save(STATE, {"updated_at": signals.get("updated_at"), "setups": current, "watch": watch_state})
 
 
 if __name__ == "__main__":
