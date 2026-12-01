@@ -249,8 +249,8 @@ def watch_message(current: dict[str, dict[str, Any]], previous: dict[str, str]) 
             blocks.append(f"🟠 EN ATTENTE — {it['title']}\n{it['detail']}\n{it['levels']}\nNe pas entrer avant 🟢.")
     for key, token in previous.items():
         if key not in current and token.startswith("PENDING"):
-            parts = token.split("|", 2)
-            name = parts[2] if len(parts) == 3 else key.split(":", 1)[1]
+            parts = token.split("|")
+            name = parts[-1] if len(parts) >= 3 else key.split(":", 1)[1]  # le titre (sans "|") est toujours en dernier
             blocks.append(f"⚫ ANNULÉ — {name}\nLe signal a disparu sans validation : ne pas entrer.\n🚨 Si tu étais déjà en position, COUPE maintenant.")
     if not blocks:
         return None
