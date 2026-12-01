@@ -175,7 +175,7 @@ def short_row(row: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------------------------
-# Suivi Telegram des signaux : 🟠 en attente (se forme, ne pas entrer), 🟢 validé, ⚪ annulé.
+# Suivi Telegram des signaux : 🟠 en attente (se forme, ne pas entrer), 🟢 validé, ⚫ annulé.
 # Un message seulement quand un signal apparaît ou change d'état (pas de répétition toutes les 5 min).
 # Le moteur général "day" (perdant en mesure directe) et les signaux bloqués par le filtre de précision sont exclus.
 
@@ -251,7 +251,7 @@ def watch_message(current: dict[str, dict[str, Any]], previous: dict[str, str]) 
         if key not in current and token.startswith("PENDING"):
             parts = token.split("|", 2)
             name = parts[2] if len(parts) == 3 else key.split(":", 1)[1]
-            blocks.append(f"⚪ ANNULÉ — {name} : le signal en attente a disparu sans validation.")
+            blocks.append(f"⚫ ANNULÉ — {name}\nLe signal a disparu sans validation : ne pas entrer.\n🚨 Si tu étais déjà en position, COUPE maintenant.")
     if not blocks:
         return None
     return "Sera Indicator · suivi des signaux\n\n" + "\n\n".join(blocks) + "\n\nRésultats non garantis."
@@ -264,7 +264,7 @@ def run_watch(tg_token: str, tg_chat: str, signals: dict[str, Any], playbook: di
     if text:
         try:
             send_telegram(tg_token, tg_chat, text)
-            print(f"Sera Telegram watch: sent ({text.count('🟠 EN ATTENTE')} en attente, {text.count('⚪ ANNULÉ')} annulé).")
+            print(f"Sera Telegram watch: sent ({text.count('🟠 EN ATTENTE')} en attente, {text.count('⚫ ANNULÉ')} annulé).")
         except Exception as exc:
             print(f"Sera Telegram watch: FAILED ({exc.__class__.__name__}).")
             return
