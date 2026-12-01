@@ -88,6 +88,8 @@ def playbook_row(row: dict[str, Any]) -> str:
         f"Entrée {fmt(lv.get('entry'))} | SL {fmt(lv.get('sl'))}\n"
         f"TP1 {fmt(lv.get('tp1'))} (50 % + stop à l'entrée) | TP2 {fmt(lv.get('tp2'))} | TP3 {fmt(lv.get('tp3'))}\n"
         f"Mesuré sur cet indice : TP1 {me.get('tp1_rate','—')} % · {me.get('expectancy_r','—')} R / trade · {me.get('trades','—')} trades"
+        + (f"\n👉 Ouvrir dans Trader : {trader_link(row.get('symbol'), row.get('final_verdict'), lv.get('sl'), lv.get('tp1'))}"
+           if trader_link(row.get('symbol'), row.get('final_verdict'), lv.get('sl'), lv.get('tp1')) else "")
     )
 
 
@@ -161,6 +163,16 @@ def send_telegram(token: str, chat_id: str, text: str):
                 raise RuntimeError(f"Telegram HTTP {resp.status}")
 
 
+APP_URL = "https://serakatsuva.github.io/sera-indicator/"
+
+
+def trader_link(symbol: Any, side: Any, sl: Any, tp: Any) -> str:
+    """Lien vers l'onglet Trader de l'app, pré-rempli (marché, sens, SL, TP)."""
+    from urllib.parse import urlencode
+    q = {k: v for k, v in {"sym": symbol, "side": side, "sl": sl, "tp": tp}.items() if v not in (None, "")}
+    return f"{APP_URL}#trader?{urlencode(q)}" if symbol and side in ("BUY", "SELL") else ""
+
+
 def short_row(row: dict[str, Any]) -> str:
     plan = row.get("setup_entry_plan") or {}
     levels = row.get("levels") or row.get("projected_levels") or {}
@@ -171,6 +183,8 @@ def short_row(row: dict[str, Any]) -> str:
         f"Entree {fmt(plan.get('suggested_entry'))} (zone {fmt(plan.get('zone_min'))} - {fmt(plan.get('zone_max'))})\n"
         f"SL {fmt(levels.get('sl'))} | TP1 {fmt(levels.get('tp1'))} | TP2 {fmt(levels.get('tp2'))} | TP3 {fmt(levels.get('tp3'))}\n"
         f"Duree estimee : {timing.get('swing_days_label') or '—'} | confiance {row.get('final_confidence','—')}%"
+        + (f"\n👉 Ouvrir dans Trader : {trader_link(row.get('symbol'), row.get('final_verdict'), levels.get('sl'), levels.get('tp1'))}"
+           if trader_link(row.get('symbol'), row.get('final_verdict'), levels.get('sl'), levels.get('tp1')) else "")
     )
 
 

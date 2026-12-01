@@ -146,21 +146,23 @@
   }
 
   function setView(view,updateHash){
-    const pos=view==="positions";
+    const pos=view==="positions",tr=view==="trader";
     document.body.classList.toggle("view-positions",pos);
+    document.body.classList.toggle("view-trader",tr);
     for(const b of document.querySelectorAll(".view-tab")){
       const on=b.dataset.view===view;b.classList.toggle("active",on);b.setAttribute("aria-selected",String(on));
     }
-    if(updateHash)history.replaceState(null,"",pos?"#positions":location.pathname+location.search);
+    if(updateHash)history.replaceState(null,"",pos?"#positions":tr?"#trader":location.pathname+location.search);
     window.scrollTo(0,0);
   }
 
   async function init(){
     if(!$("positions"))return;
     for(const b of document.querySelectorAll(".view-tab"))b.addEventListener("click",()=>setView(b.dataset.view,true));
-    window.addEventListener("hashchange",()=>{if(location.hash==="#positions")setView("positions",false);});
+    window.addEventListener("hashchange",()=>{if(location.hash==="#positions")setView("positions",false);else if(location.hash.startsWith("#trader"))setView("trader",false);});
     // Ouverture par défaut sur Positions, sauf si l'URL demande explicitement une autre section.
-    if(!location.hash||location.hash==="#positions")setView("positions",false);
+    if(location.hash.startsWith("#trader"))setView("trader",false);
+    else if(!location.hash||location.hash==="#positions")setView("positions",false);
     bind();
     state.data=await load();
     render();

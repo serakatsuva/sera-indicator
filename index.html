@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="./copilot.css?v=copilot-20261105">
   <link rel="stylesheet" href="./positions.css?v=positions-20261122e">
   <link rel="stylesheet" href="./theme.css?v=theme-20261105">
+  <link rel="stylesheet" href="./trader.css?v=trader-20261201a">
 </head>
 <body>
   <div class="welcome-overlay" id="welcomePopup" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeDescription">
@@ -78,6 +79,7 @@
     <nav class="view-tabs" id="viewTabs" role="tablist" aria-label="Pages">
       <button type="button" class="view-tab active" id="tabPositions" role="tab" aria-selected="true" data-view="positions">Positions</button>
       <button type="button" class="view-tab" id="tabSignals" role="tab" aria-selected="false" data-view="signals">Signaux</button>
+      <button type="button" class="view-tab" id="tabTrader" role="tab" aria-selected="false" data-view="trader">Trader</button>
     </nav>
     <section class="broker-panel panel signal-only-hero compact-info-strip">
       <span><b>Deriv Live + Forex indicatif</b> · Day M15/H1 · Swing haute conviction H1/H4/D1</span>
@@ -241,6 +243,64 @@
       </div>
     </section>
 
+
+    <section class="scanner-panel panel trader-panel" id="trader">
+      <div class="scanner-heading"><div><span class="eyebrow cyan">Deriv Multipliers · exécution directe</span><h2>Trader</h2>
+        <p>Choisis un signal, règle ta mise, prévisualise, puis confirme : la position s'ouvre sur ton compte Deriv.</p></div></div>
+      <div class="notice" id="trStatus" hidden></div>
+
+      <div class="tr-card"><h3>1 · Ton compte Deriv</h3>
+        <div id="trAuthForm">
+          <p class="tr-muted">Ton jeton reste <b>sur cet appareil</b> et n'est envoyé qu'à Deriv (api.derivws.com). Crée-le avec le droit
+            <b>Trade</b> uniquement (jamais « Payments »). Commence par un compte <b>DÉMO</b>.</p>
+          <div class="tr-grid">
+            <label>Jeton personnel Deriv (PAT)<input id="trPat" type="password" autocomplete="off" placeholder="pat_…"></label>
+            <label>App ID Deriv<input id="trApp" type="text" autocomplete="off" placeholder="ex. 12345"></label>
+          </div>
+          <label class="tr-check"><input id="trRemember" type="checkbox"> Retenir sur cet appareil (sinon effacé à la fermeture de l'onglet)</label>
+          <button type="button" class="primary" id="trConnect">Se connecter</button>
+        </div>
+        <div id="trAuthOn" hidden>
+          <div class="tr-grid">
+            <label>Compte<select id="trAccount"></select></label>
+            <div class="tr-bal"><small>Solde</small><b id="trBalance">…</b> <span id="trAccBadge" class="tr-badge"></span></div>
+          </div>
+          <button type="button" class="tr-link" id="trForget">Se déconnecter et effacer le jeton</button>
+        </div>
+      </div>
+
+      <div class="tr-card"><h3>2 · Signal ou marché <button type="button" class="tr-link" id="trRefresh">↻</button></h3>
+        <div id="trSignals" class="tr-sigs"></div>
+        <label>Ou choisis un marché<select id="trSymbol"><option value="">Chargement…</option></select></label>
+      </div>
+
+      <div class="tr-card"><h3>3 · Ta position</h3>
+        <div class="tr-spot">Prix en direct : <b id="trSpot">—</b></div>
+        <div class="tr-grid">
+          <label>Sens<select id="trSide"><option value="BUY">BUY · hausse</option><option value="SELL">SELL · baisse</option></select></label>
+          <label>Mise ($)<input id="trStake" type="number" min="1" step="0.5" value="5" inputmode="decimal"></label>
+          <label>Multiplicateur<select id="trMult"></select></label>
+          <label>Stop loss (prix)<input id="trSlPrice" type="number" step="any" inputmode="decimal"></label>
+          <label>Take profit (prix)<input id="trTpPrice" type="number" step="any" inputmode="decimal"></label>
+          <label hidden>Objectif du signal<select id="trTpPick"></select></label>
+        </div>
+        <p class="tr-risk" id="trRisk"></p>
+        <div class="tr-actions">
+          <button type="button" class="tr-btn" id="trPreviewBtn">Prévisualiser</button>
+          <button type="button" class="primary" id="trOpen" disabled>Ouvrir la position</button>
+        </div>
+        <div id="trPreview"></div>
+      </div>
+
+      <div class="tr-card"><h3>4 · Mes positions ouvertes</h3><div id="trPositions" class="tr-table"></div></div>
+      <p class="tr-muted">Trading à risque : tu peux perdre toute ta mise. Aucun signal n'est garanti.</p>
+
+      <div class="tr-modal" id="trConfirm" hidden>
+        <div class="tr-modal-card"><h3>Confirmer</h3><div id="trConfirmBody"></div>
+          <div class="tr-actions"><button type="button" class="tr-btn" id="trConfirmCancel">Annuler</button><button type="button" class="primary" id="trConfirmOk">Confirmer</button></div>
+        </div>
+      </div>
+    </section>
     <section class="scanner-panel panel positions-panel" id="positions">
       <div class="wt-heading">
         <div><span class="eyebrow cyan">APA + MSNR</span><h2>Positions anticipées</h2></div>
@@ -403,6 +463,7 @@
   <script src="./crypto.js?v=crypto-20261106" defer></script>
   <script src="./playbook.js?v=playbook-20261201a" defer></script>
   <script src="./positions-chart.js?v=positions-20261122e" defer></script>
-  <script src="./positions.js?v=pos-20261201a" defer></script>
+  <script src="./positions.js?v=pos-20261201b" defer></script>
+  <script src="./trader.js?v=trader-20261201a" defer></script>
 </body>
 </html>
