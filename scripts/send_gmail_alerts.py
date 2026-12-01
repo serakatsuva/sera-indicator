@@ -256,6 +256,127 @@ def run_watch(tg_token: str, tg_chat: str, signals: dict[str, Any], playbook: di
     state["watch"] = {k: f"{v['status']}|{v['fp']}|{v['title']}" for k, v in current.items()}
 
 
+# ---------------------------------------------------------------------------------------------
+# Suivi des trades validés (🟢) jusqu'à la sortie : TP1 / TP2 / TP3, SL, ou 🔴 COUPER sur retournement.
+# Chaque fin de suivi donne un statut clair : COUPÉ, SL, POINT MORT, TP2, TP3 ou EXPIRÉ.
+# Vérifié à chaque cycle du moteur (~5 min) avec les bougies H1 et le dernier prix : ce n'est pas du tick par tick.
+CANDLES = Path(os.getenv("SERA_CANDLES_PATH", "/tmp/sera-candles.json"))
+FOLLOW_HOURS = {"swing": 7 * 24, "drift": 48}
+
+
+def _num(v: Any) -> float | None:
+    try:
+        x = float(v)
+        return x if x == x and x not in (float("inf"), float("-inf")) else None
+    except Exception:
+        return None
+
+
+def new_trades(signals: dict[str, Any], playbook: dict[str, Any], now: int) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for row in playbook.get("markets") or []:
+        if not playbook_alertable(row):
+            continue
+        lv = row["levels"]
+        out["pb:" + str(row.get("id") or row.get("symbol"))] = {
+            "market": row.get("market"), "symbol": row.get("symbol"), "source": "drift", "side": row.get("final_verdict"),
+            "entry": _num(lv.get("entry")), "sl": _num(lv.get("sl")), "tp1": _num(lv.get("tp1")), "tp2": _num(lv.get("tp2")),
+            "tp3": _num(lv.get("tp3")), "opened": now, "stage": 0, "fp": str(row.get("closed_at"))}
+    for row in signals.get("markets") or []:
+        if not is_alertable(row):
+            continue
+        plan = row.get("setup_entry_plan") or {}
+        lv = row.get("levels") or row.get("projected_levels") or {}
+        out["sw:" + str(row.get("id") or row.get("symbol"))] = {
+            "market": row.get("market"), "symbol": row.get("symbol"), "source": "swing", "side": row.get("final_verdict"),
+            "entry": _num(plan.get("suggested_entry") or lv.get("entry")), "sl": _num(lv.get("sl")), "tp1": _num(lv.get("tp1")),
+            "tp2": _num(lv.get("tp2")), "tp3": _num(lv.get("tp3")), "opened": now, "stage": 0,
+            "fp": f"{row.get('final_verdict')}|{round(float(_num(plan.get('suggested_entry') or lv.get('entry')) or 0), 3)}"}
+    return {k: v for k, v in out.items() if all(v.get(x) for x in ("entry", "sl", "tp1"))}
+
+
+def reversal_reason(trade: dict[str, Any], signals: dict[str, Any], playbook: dict[str, Any]) -> str | None:
+    side = trade["side"]
+    opposite = "SELL" if side == "BUY" else "BUY"
+    if trade["source"] == "swing":
+        for row in signals.get("markets") or []:
+            if row.get("symbol") != trade["symbol"] or row.get("mode") != "swing":
+                continue
+            tc = row.get("trend_change") or {}
+            if tc.get("state") == "FLIP" and tc.get("current_side") == opposite:
+                return f"la tendance H1/H4/D1 vient de basculer en {opposite}"
+            if row.get("final_verdict") == opposite:
+                return f"le moteur donne maintenant un signal {opposite}"
+    # Drift Playbook : pas de coupe anticipée. Sa gestion mesurée sur 1 an est SL / TP1 (50 % + point mort) / TP2 / TP3 ;
+    # une coupe "tendance cassée" n'a pas été mesurée et pourrait détruire l'avantage.
+    return None
+
+
+def _r(trade: dict[str, Any], price: float) -> float:
+    risk = abs(trade["entry"] - trade["sl0"]) or 1e-9
+    move = (price - trade["entry"]) if trade["side"] == "BUY" else (trade["entry"] - price)
+    return move / risk
+
+
+def follow_trades(state: dict[str, Any], signals: dict[str, Any], playbook: dict[str, Any], candles: dict[str, Any], now: int) -> list[str]:
+    trades: dict[str, dict[str, Any]] = state.get("trades") or {}
+    history: list[dict[str, Any]] = state.get("trade_history") or []
+    msgs: list[str] = []
+    prices = {r.get("symbol"): _num(r.get("price")) for r in (signals.get("markets") or []) + (playbook.get("markets") or [])}
+
+    closed = {(h.get("key"), h.get("fp")) for h in history}
+    for key, t in new_trades(signals, playbook, now).items():
+        if key not in trades and (key, t["fp"]) not in closed:
+            t["sl0"] = t["sl"]
+            trades[key] = t
+
+    for key in list(trades):
+        t = trades[key]
+        buy = t["side"] == "BUY"
+        rows = ((candles.get("series") or {}).get(f"{t['symbol']}:H1") or [])
+        bars = [(_num(c.get("high")), _num(c.get("low"))) for c in rows if int(c.get("epoch") or 0) + 3600 > t["opened"]]
+        last = prices.get(t["symbol"])
+        if last:
+            bars.append((last, last))
+        done = None
+        for high, low in bars:
+            if high is None or low is None:
+                continue
+            fav, adv = (high, low) if buy else (low, high)
+            hit = (lambda lvl: fav >= lvl) if buy else (lambda lvl: fav <= lvl)
+            stop_hit = (adv <= t["sl"]) if buy else (adv >= t["sl"])
+            if stop_hit:  # prudence : si stop et objectif dans la même bougie, le stop compte d'abord
+                done = ("SL", "❌ SL touché — trade terminé (−1 R).") if t["stage"] == 0 else \
+                       ("POINT MORT", "⚪ Retour au stop à l'entrée — reste clôturé, gain de TP1 conservé.") if t["stage"] == 1 else \
+                       ("TP2", "✅ Stop sur TP1 touché — trade terminé avec gain.")
+                break
+            if t["stage"] == 0 and hit(t["tp1"]):
+                t["stage"] = 1; t["sl"] = t["entry"]
+                msgs.append(f"✅ TP1 atteint — {t['market']} {t['side']}\nEncaisse 50 % et remonte le stop à l'entrée ({fmt(t['entry'])}).")
+            elif t["stage"] == 1 and t.get("tp2") and hit(t["tp2"]):
+                t["stage"] = 2; t["sl"] = t["tp1"]
+                msgs.append(f"✅ TP2 atteint — {t['market']} {t['side']}\nRemonte le stop sur TP1 ({fmt(t['tp1'])}).")
+            elif t["stage"] == 2 and t.get("tp3") and hit(t["tp3"]):
+                done = ("TP3", "🏁 TP3 atteint — trade terminé, objectif final.")
+                break
+        if not done:
+            reason = reversal_reason(t, signals, playbook)
+            if reason:
+                r = f"{_r(t, last):+.2f} R" if last else "—"
+                done = ("COUPÉ", f"🔴 COUPER MAINTENANT — retournement : {reason}.\nPrix {fmt(last)} · résultat estimé {r}.")
+            elif now - t["opened"] > FOLLOW_HOURS[t["source"]] * 3600:
+                done = ("EXPIRÉ", "⏱ Durée maximale atteinte — fin du suivi, clôturer si encore ouvert.")
+        if done:
+            status, text = done
+            msgs.append(f"{text}\n{t['market']} {t['side']} · entrée {fmt(t['entry'])}\nStatut final : {status}")
+            history.append({"key": key, "fp": t.get("fp"), "market": t["market"], "side": t["side"], "status": status, "opened": t["opened"], "closed": now})
+            del trades[key]
+
+    state["trades"] = trades
+    state["trade_history"] = history[-100:]
+    return msgs
+
+
 def main(test: bool = False):
     sender = os.getenv("GMAIL_ALERT_FROM", "").strip()
     password = os.getenv("GMAIL_APP_PASSWORD", "").strip()
@@ -298,6 +419,14 @@ def main(test: bool = False):
     playbook = load(PLAYBOOK, {})
     if tg_on:
         run_watch(tg_token, tg_chat, signals, playbook, state)
+        import time
+        follow_msgs = follow_trades(state, signals, playbook, load(CANDLES, {}), int(time.time()))
+        if follow_msgs:
+            try:
+                send_telegram(tg_token, tg_chat, "Sera Indicator · suivi des trades\n\n" + "\n\n".join(follow_msgs))
+                print(f"Sera Telegram follow: sent {len(follow_msgs)} update(s).")
+            except Exception as exc:
+                print(f"Sera Telegram follow: FAILED ({exc.__class__.__name__}).")
     watch_state = state.get("watch") or {}
 
     changed = []
@@ -348,7 +477,7 @@ def main(test: bool = False):
 
     if not changed:
         print("Sera Gmail alert: no new or changed Swing setups.")
-        save(STATE, {"updated_at": signals.get("updated_at"), "setups": current, "watch": watch_state})
+        save(STATE, {**state, "updated_at": signals.get("updated_at"), "setups": current, "watch": watch_state})
         return
 
     actionable = sorted(
@@ -397,7 +526,7 @@ def main(test: bool = False):
         except Exception as exc:
             print(f"Sera Telegram alert: FAILED ({exc.__class__.__name__}).")
     if delivered:   # sinon on réessaie au prochain cycle au lieu de perdre le signal
-        save(STATE, {"updated_at": signals.get("updated_at"), "setups": current, "watch": watch_state})
+        save(STATE, {**state, "updated_at": signals.get("updated_at"), "setups": current, "watch": watch_state})
 
 
 if __name__ == "__main__":

@@ -150,6 +150,7 @@ jobs:
           GMAIL_ALERT_TO: ${{ secrets.GMAIL_ALERT_TO }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '5231695973' }}
+          SERA_CANDLES_PATH: /tmp/sera-candles.json
         run: python scripts/send_gmail_alerts.py
 
       - name: Commit validated signals
