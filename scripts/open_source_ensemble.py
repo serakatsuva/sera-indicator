@@ -249,9 +249,13 @@ def forecast_vote(last_price: float, forecast_price: float, closes: np.ndarray, 
     # Reject broken scales and outliers before assigning a model vote.
     if not all(math.isfinite(x) for x in (sigma, expected_return, threshold)) or sigma > 0.25 or threshold > 0.5 or abs(expected_return) > 0.5:
         return {"status": "error", "direction": "NEUTRAL", "error": "implausible volatility or forecast"}
-    if expected_return > threshold:
+    # Decide on the same rounded values that are published (and re-checked by qa_signals.py with a 0.001 margin),
+    # so a forecast sitting right on the threshold can never publish a direction the QA rejects.
+    ret_pct = round(float(expected_return * 100.0), 4)
+    thr_pct = round(float(threshold * 100.0), 4)
+    if ret_pct > thr_pct + 0.001:
         direction = "BUY"
-    elif expected_return < -threshold:
+    elif ret_pct < -thr_pct - 0.001:
         direction = "SELL"
     else:
         direction = "NEUTRAL"
@@ -264,8 +268,8 @@ def forecast_vote(last_price: float, forecast_price: float, closes: np.ndarray, 
         "confidence": confidence,
         "reference_price": round(float(last_price), 8),
         "forecast_price": round(float(forecast_price), 8),
-        "expected_return_pct": round(float(expected_return * 100.0), 4),
-        "volatility_threshold_pct": round(float(threshold * 100.0), 4),
+        "expected_return_pct": ret_pct,
+        "volatility_threshold_pct": thr_pct,
         "horizon_steps": int(horizon),
     }
 
