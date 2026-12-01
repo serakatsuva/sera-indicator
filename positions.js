@@ -115,7 +115,7 @@
     const items=[];
     for(const m of markets){
       if(state.market&&m.market!==state.market)continue;
-      for(const p of m.positions){
+      for(const p of (Array.isArray(m.positions)?m.positions:[])){
         if(state.method&&p.method!==state.method)continue;
         if(state.side&&p.side!==state.side)continue;
         if(state.style&&p.mode!==state.style)continue;
@@ -166,7 +166,7 @@
     render();
     startLive((state.data?.markets||[]).map(m=>m.symbol));
     setInterval(()=>{if(liveDirty&&!document.hidden){liveDirty=false;render();}},5000);
-    setInterval(async()=>{const d=await load();if(d){state.data=d;render();startLive(d.markets.map(m=>m.symbol));}},120000);
+    setInterval(async()=>{const d=await load();if(d){state.data=d;render();startLive((d.markets||[]).map(m=>m.symbol));}},120000);
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
