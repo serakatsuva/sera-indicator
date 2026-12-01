@@ -1,0 +1,49 @@
+name: Sera Live Watch (Telegram chaque minute)
+
+# Veilleur en direct : prix Deriv tick par tick, message Telegram épinglé mis à jour chaque minute,
+# alerte ⚡ immédiate quand un TP ou le SL est touché. Un run dure ~5 h 45, puis relance le suivant.
+# Mettre la variable de dépôt SERA_LIVE=off pour l'arrêter.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/live-watch.mjs'
+      - '.github/workflows/live-watch.yml'
+  schedule:
+    - cron: '11,41 * * * *'   # filet de sécurité : relance si la chaîne s'arrête
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: sera-live-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: vars.SERA_LIVE != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Self-test
+        run: node scripts/live-watch.mjs --self-test
+      - name: Live watch (Telegram chaque minute)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '5231695973' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SERA_LIVE_MINUTES: '345'
+        run: node scripts/live-watch.mjs
+      - name: Chain next watcher
+        if: always() && github.ref == 'refs/heads/main' && vars.SERA_LIVE != 'off'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run live-watch.yml --ref main -R "$GITHUB_REPOSITORY"

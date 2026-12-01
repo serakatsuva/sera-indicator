@@ -151,6 +151,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '5231695973' }}
           SERA_CANDLES_PATH: /tmp/sera-candles.json
+          SERA_LIVE_FOLLOW: 'on'
+          SERA_RECAP_MINUTES: '0'
         run: python scripts/send_gmail_alerts.py
 
       - name: Commit validated signals
@@ -167,6 +169,7 @@ jobs:
           cp data/playbook-signals.json /tmp/sera-generated/data/playbook-signals.json
           cp data/positions-signals.json /tmp/sera-generated/data/positions-signals.json
           cp data/live-precision.json /tmp/sera-generated/data/live-precision.json || true
+          cp data/live-targets.json /tmp/sera-generated/data/live-targets.json || true
 
           for attempt in 1 2 3; do
             git fetch origin main
@@ -179,8 +182,9 @@ jobs:
             cp /tmp/sera-generated/data/playbook-signals.json data/playbook-signals.json
             cp /tmp/sera-generated/data/positions-signals.json data/positions-signals.json
             cp /tmp/sera-generated/data/live-precision.json data/live-precision.json 2>/dev/null || true
+            cp /tmp/sera-generated/data/live-targets.json data/live-targets.json 2>/dev/null || true
             git add data/signals.json data/open-source-ai.json data/adaptive-evidence.json data/email-alert-state.json data/ea-signals.json data/playbook-signals.json data/positions-signals.json
-            git add data/live-precision.json 2>/dev/null || true
+            git add data/live-precision.json data/live-targets.json 2>/dev/null || true
 
             if git diff --cached --quiet; then
               echo "No signal changes to commit."

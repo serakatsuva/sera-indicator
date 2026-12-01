@@ -183,6 +183,21 @@ def _levels_text(entry: Any, sl: Any, tp1: Any) -> str:
     return f"Entrée {fmt(entry)} | SL {fmt(sl)} | TP1 {fmt(tp1)}"
 
 
+def pending_blocked(row: dict[str, Any], side: str) -> bool:
+    """Mêmes filtres de précision que les signaux validés (scripts/adaptive_evidence.py), appliqués aux signaux en attente."""
+    try:
+        import adaptive_evidence as ae
+    except Exception:
+        return False
+    probe = {**row, "final_verdict": side}
+    if ae.structural_block(probe) or ae.drift_block(probe):
+        return True
+    live = load(Path("data/live-precision.json"), {})
+    bucket = next((b for b in live.get("buckets") or []
+                   if f"{b.get('family')}|{b.get('direction')}|{b.get('mode')}" == ae.bucket_key(row.get("market"), side, row.get("mode"))), None)
+    return bool(bucket and bucket.get("status") == "BLOQUÉ")
+
+
 def watch_items(signals: dict[str, Any], playbook: dict[str, Any]) -> dict[str, dict[str, Any]]:
     items: dict[str, dict[str, Any]] = {}
     for row in playbook.get("markets") or []:
@@ -205,7 +220,7 @@ def watch_items(signals: dict[str, Any], playbook: dict[str, Any]) -> dict[str, 
         engine = row.get("decision_engine") or {}
         side = row.get("final_verdict") if row.get("final_verdict") in ("BUY", "SELL") else (
             row.get("setup_direction") if row.get("setup_direction") in ("BUY", "SELL") else engine.get("detected_side"))
-        if side not in ("BUY", "SELL"):
+        if side not in ("BUY", "SELL") or pending_blocked(row, side):
             continue
         plan = row.get("setup_entry_plan") or {}
         lv = row.get("levels") or row.get("projected_levels") or {}
@@ -261,6 +276,10 @@ def run_watch(tg_token: str, tg_chat: str, signals: dict[str, Any], playbook: di
 # Chaque fin de suivi donne un statut clair : COUPÉ, SL, POINT MORT, TP2, TP3 ou EXPIRÉ.
 # Vérifié à chaque cycle du moteur (~5 min) avec les bougies H1 et le dernier prix : ce n'est pas du tick par tick.
 CANDLES = Path(os.getenv("SERA_CANDLES_PATH", "/tmp/sera-candles.json"))
+LIVE_TARGETS = Path(os.getenv("SERA_LIVE_TARGETS_PATH", "data/live-targets.json"))
+# Quand le veilleur en direct (scripts/live-watch.mjs, chaque minute) tourne, c'est lui qui annonce TP / SL en temps réel ;
+# le moteur garde le suivi à jour sans répéter ces messages. 🔴 COUPER et la fin de suivi restent envoyés ici.
+LIVE_FOLLOW = os.getenv("SERA_LIVE_FOLLOW", "").lower() in ("1", "on", "true")
 FOLLOW_HOURS = {"swing": 7 * 24, "drift": 48}
 
 
@@ -352,10 +371,12 @@ def follow_trades(state: dict[str, Any], signals: dict[str, Any], playbook: dict
                 break
             if t["stage"] == 0 and hit(t["tp1"]):
                 t["stage"] = 1; t["sl"] = t["entry"]
-                msgs.append(f"✅ TP1 atteint — {t['market']} {t['side']}\nEncaisse 50 % et remonte le stop à l'entrée ({fmt(t['entry'])}).")
+                if not LIVE_FOLLOW:
+                    msgs.append(f"✅ TP1 atteint — {t['market']} {t['side']}\nEncaisse 50 % et remonte le stop à l'entrée ({fmt(t['entry'])}).")
             elif t["stage"] == 1 and t.get("tp2") and hit(t["tp2"]):
                 t["stage"] = 2; t["sl"] = t["tp1"]
-                msgs.append(f"✅ TP2 atteint — {t['market']} {t['side']}\nRemonte le stop sur TP1 ({fmt(t['tp1'])}).")
+                if not LIVE_FOLLOW:
+                    msgs.append(f"✅ TP2 atteint — {t['market']} {t['side']}\nRemonte le stop sur TP1 ({fmt(t['tp1'])}).")
             elif t["stage"] == 2 and t.get("tp3") and hit(t["tp3"]):
                 done = ("TP3", "🏁 TP3 atteint — trade terminé, objectif final.")
                 break
@@ -368,6 +389,10 @@ def follow_trades(state: dict[str, Any], signals: dict[str, Any], playbook: dict
                 done = ("EXPIRÉ", "⏱ Durée maximale atteinte — fin du suivi, clôturer si encore ouvert.")
         if done:
             status, text = done
+            if LIVE_FOLLOW and status in ("SL", "POINT MORT", "TP2", "TP3"):
+                history.append({"key": key, "fp": t.get("fp"), "market": t["market"], "side": t["side"], "status": status, "opened": t["opened"], "closed": now})
+                del trades[key]
+                continue
             msgs.append(f"{text}\n{t['market']} {t['side']} · entrée {fmt(t['entry'])}\nStatut final : {status}")
             history.append({"key": key, "fp": t.get("fp"), "market": t["market"], "side": t["side"], "status": status, "opened": t["opened"], "closed": now})
             del trades[key]
@@ -398,7 +423,29 @@ def recap_message(signals: dict[str, Any], playbook: dict[str, Any], state: dict
     return "\n".join(lines)
 
 
+def write_live_targets(signals: dict[str, Any], playbook: dict[str, Any], state: dict[str, Any]) -> None:
+    pending = []
+    for key, it in watch_items(signals, playbook).items():
+        if it["status"] != "PENDING":
+            continue
+        src = playbook.get("markets") if key.startswith("pb:") else signals.get("markets")
+        row = next((r for r in src or [] if ("pb:" if key.startswith("pb:") else "sw:") + str(r.get("id") or r.get("symbol")) == key), {})
+        lv = row.get("levels") or row.get("projected_levels") or {}
+        plan = row.get("setup_entry_plan") or {}
+        side = it["title"].split(" · ")[1] if " · " in it["title"] else ""
+        pending.append({"key": key, "title": it["title"], "symbol": row.get("symbol"), "side": side,
+                        "entry": _num(plan.get("suggested_entry") or lv.get("entry")), "sl": _num(lv.get("sl")), "tp1": _num(lv.get("tp1"))})
+    trades = [{"key": k, **{f: v.get(f) for f in ("market", "symbol", "side", "source", "entry", "sl", "sl0", "tp1", "tp2", "tp3", "stage", "opened")}}
+              for k, v in (state.get("trades") or {}).items()]
+    from datetime import datetime, timezone
+    save(LIVE_TARGETS, {"updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                        "markets_watched": len(signals.get("markets") or []) + len(playbook.get("markets") or []),
+                        "pending": pending, "trades": trades})
+
+
 def maybe_recap(tg_token: str, tg_chat: str, signals: dict[str, Any], playbook: dict[str, Any], state: dict[str, Any], now: int) -> None:
+    if RECAP_MINUTES <= 0:
+        return
     last = int(state.get("last_recap") or 0)
     if now - last < RECAP_MINUTES * 60 - 90:
         return
@@ -461,6 +508,7 @@ def main(test: bool = False):
             except Exception as exc:
                 print(f"Sera Telegram follow: FAILED ({exc.__class__.__name__}).")
         maybe_recap(tg_token, tg_chat, signals, playbook, state, int(time.time()))
+        write_live_targets(signals, playbook, state)
     watch_state = state.get("watch") or {}
 
     changed = []
