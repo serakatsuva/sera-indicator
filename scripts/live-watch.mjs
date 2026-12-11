@@ -10,6 +10,10 @@ const DERIV_WS = 'wss://api.derivws.com/trading/v1/options/ws/public?app_id=1089
 const REPO = process.env.GITHUB_REPOSITORY || 'serakatsuva/sera-indicator';
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
 const CHAT = process.env.TELEGRAM_CHAT_ID || '';
+// Plusieurs destinations possibles, séparées par des virgules : ton chat privé + le canal public (@NomDuCanal).
+const CHATS = CHAT.split(',').map(c => c.trim()).filter(Boolean);
+const CHANNEL = (process.env.SERA_TG_CHANNEL || CHATS.find(c => c.startsWith('@')) || '').trim();
+const APP_URL = 'https://serakatsuva.github.io/sera-indicator/';
 const GH = process.env.GITHUB_TOKEN || '';
 const PERIOD_MS = Number(process.env.SERA_LIVE_PERIOD_S || 60) * 1000;
 const DURATION_MS = Number(process.env.SERA_LIVE_MINUTES || 345) * 60000;
@@ -74,13 +78,46 @@ export function liveText(targets, trades, prices, now = Date.now()) {
   return lines.join('\n');
 }
 
-async function tg(method, body) {
+async function tgTo(chat, method, body) {
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: CHAT, ...body })
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(chat == null ? body : { chat_id: chat, ...body })
   });
   const j = await r.json().catch(() => ({}));
   if (!j.ok) throw new Error(`${method}: ${j.description || r.status}`);
   return j.result;
+}
+
+// Envoie à toutes les destinations ; n'échoue que si aucune ne l'a reçu.
+async function tgAll(method, body) {
+  let ok = 0, err = null;
+  for (const chat of CHATS) { try { await tgTo(chat, method, body); ok += 1; } catch (e) { err = e; } }
+  if (!ok && err) throw err;
+}
+
+export function welcomeText() {
+  const link = CHANNEL ? `https://t.me/${CHANNEL.replace(/^@/, '')}` : null;
+  return ['👋 Bienvenue sur Sera Indicator', '',
+    'Signaux Swing et Dérive sur les indices synthétiques Deriv et le Forex, suivis en direct.', '',
+    link ? `📢 Canal des signaux (rejoins-le pour recevoir les alertes) : ${link}` : '📢 Le canal public des signaux arrive bientôt.',
+    `📱 Application : ${APP_URL}`,
+    `⚡ Prendre une position (ton propre compte Deriv) : ${APP_URL}#trader`, '',
+    'Commandes : /signaux (situation en direct) · /app (liens)', '',
+    '🟠 en attente · 🟢 validé · ⚫ annulé · 🔴 couper', '',
+    '⚠️ Le trading comporte un risque de perte. Aucun signal n\'est garanti ; ce n\'est pas un conseil financier.'].join('\n');
+}
+
+// Réponses automatiques aux personnes qui écrivent au bot en privé (/start, /app, /signaux).
+async function answerCommands(state, targets, trades, prices) {
+  const ups = await tgTo(null, 'getUpdates', { offset: state.offset, timeout: 0, allowed_updates: ['message'] });
+  for (const u of ups) {
+    state.offset = u.update_id + 1;
+    const m = u.message;
+    if (!m || m.chat?.type !== 'private' || (m.date || 0) * 1000 < state.since) continue;
+    const cmd = String(m.text || '').trim().split(/[\s@]/)[0].toLowerCase();
+    const text = cmd === '/signaux' ? liveText(targets, trades, prices) : welcomeText();
+    await tgTo(m.chat.id, 'sendMessage', { text, disable_web_page_preview: true }).catch(() => { });
+  }
 }
 
 async function loadTargets() {
@@ -121,9 +158,13 @@ function priceFeed() {
 }
 
 async function run() {
-  if (!TOKEN || !CHAT) { console.log('Sera live: Telegram not configured; nothing to do.'); return; }
+  if (!TOKEN || !CHATS.length) { console.log('Sera live: Telegram not configured; nothing to do.'); return; }
   const feed = priceFeed(), trades = new Map(), end = Date.now() + DURATION_MS;
-  let targets = null, messageId = null, failures = 0;
+  let targets = null, failures = 0;
+  const messageIds = new Map();
+  const cmd = { offset: undefined, since: Date.now() };
+  // ignorer les vieux messages déjà en attente au démarrage
+  try { const last = await tgTo(null, 'getUpdates', { offset: -1, timeout: 0 }); if (last.length) cmd.offset = last[last.length - 1].update_id + 1; } catch { }
   while (Date.now() < end) {
     try {
       targets = await loadTargets();
@@ -147,17 +188,24 @@ async function run() {
       for (const ev of checkTrade(t, h, l)) events.push(`⚡ ${t.market} ${t.side}\n${ev.text}\nPrix ${fmt(feed.prices.get(t.symbol))}`);
     }
     try {
-      if (events.length) await tg('sendMessage', { text: 'Sera · alerte en direct\n\n' + events.join('\n\n') });
+      if (events.length) await tgAll('sendMessage', { text: 'Sera · alerte en direct\n\n' + events.join('\n\n') });
       const text = liveText(targets, trades, feed.prices);
-      if (messageId) {
-        try { await tg('editMessageText', { message_id: messageId, text }); }
-        catch (e) { if (!/not modified/.test(e.message)) messageId = null; }
+      let delivered = 0;
+      for (const chat of CHATS) {
+        try {
+          const id = messageIds.get(chat);
+          if (id) {
+            try { await tgTo(chat, 'editMessageText', { message_id: id, text }); delivered += 1; continue; }
+            catch (e) { if (/not modified/.test(e.message)) { delivered += 1; continue; } messageIds.delete(chat); }
+          }
+          const m = await tgTo(chat, 'sendMessage', { text, disable_notification: true });
+          messageIds.set(chat, m.message_id);
+          await tgTo(chat, 'pinChatMessage', { message_id: m.message_id, disable_notification: true }).catch(() => { });
+          delivered += 1;
+        } catch (e) { console.log(`Sera live: ${String(chat).slice(0, 4)}… ${e.message}`); }
       }
-      if (!messageId) {
-        const m = await tg('sendMessage', { text, disable_notification: true });
-        messageId = m.message_id;
-        await tg('pinChatMessage', { message_id: messageId, disable_notification: true }).catch(() => { });
-      }
+      if (!delivered) throw new Error('aucune destination Telegram joignable');
+      await answerCommands(cmd, targets, trades, feed.prices).catch(e => console.log(`Sera live: commandes ${e.message}`));
       failures = 0;
       console.log(`Sera live: ${new Date().toISOString()} · ${(targets?.pending || []).length} en attente · ${[...trades.values()].filter(t => !t.closed).length} en cours · ${events.length} alerte(s)`);
     } catch (e) {
@@ -168,7 +216,7 @@ async function run() {
     await new Promise(r => setTimeout(r, PERIOD_MS));
   }
   feed.close();
-  if (messageId) await tg('editMessageText', { message_id: messageId, text: liveText(targets, trades, feed.prices) + '\n\n(relais vers le veilleur suivant…)' }).catch(() => { });
+  for (const [chat, id] of messageIds) await tgTo(chat, 'editMessageText', { message_id: id, text: liveText(targets, trades, feed.prices) + '\n\n(relais vers le veilleur suivant…)' }).catch(() => { });
 }
 
 function selfTest() {
@@ -183,6 +231,7 @@ function selfTest() {
   const txt = liveText({ pending: [{ title: 'Bull Market Index · BUY · Dérive', symbol: 'RDBULL', entry: 987, sl: 912, tp1: 1009 }], markets_watched: 153 },
     new Map([['k', { market: 'Crash 500', side: 'BUY', entry: 100, sl: 99, sl0: 99, tp1: 100.3, stage: 0, symbol: 'C' }]]), new Map([['RDBULL', 990], ['C', 100.1]]), Date.UTC(2026, 11, 1, 13, 0, 5));
   assert(txt.includes('14:00:05') && txt.includes('Bull Market') && txt.includes('+0,1 R'), 'live text');
+  assert(welcomeText().includes('Application') && welcomeText().includes('#trader'), 'welcome');
   console.log(txt);
   console.log('Sera Live Watch self-test passed');
 }

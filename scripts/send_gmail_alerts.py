@@ -153,14 +153,26 @@ def send_email(sender: str, password: str, recipient: str, subject: str, body: s
 
 
 def send_telegram(token: str, chat_id: str, text: str):
-    """Envoie un message Telegram (limite 4096 caractères, coupé proprement)."""
+    """Envoie un message Telegram à une ou plusieurs destinations (séparées par des virgules : ton chat + le canal public).
+    Limite 4096 caractères, coupé proprement. Échoue seulement si aucune destination n'a reçu le message."""
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    for start in range(0, len(text), 4000):
-        data = urllib.parse.urlencode({"chat_id": chat_id, "text": text[start:start + 4000]}).encode("utf-8")
-        req = urllib.request.Request(url, data=data, method="POST")
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            if resp.status != 200:
-                raise RuntimeError(f"Telegram HTTP {resp.status}")
+    chats = [c.strip() for c in str(chat_id).split(",") if c.strip()]
+    ok, last_error = 0, None
+    for chat in chats:
+        try:
+            for start in range(0, len(text), 4000):
+                data = urllib.parse.urlencode({"chat_id": chat, "text": text[start:start + 4000],
+                                               "disable_web_page_preview": "true"}).encode("utf-8")
+                req = urllib.request.Request(url, data=data, method="POST")
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    if resp.status != 200:
+                        raise RuntimeError(f"Telegram HTTP {resp.status}")
+            ok += 1
+        except Exception as exc:  # une destination en panne ne bloque pas les autres
+            last_error = exc
+            print(f"Sera Telegram: destination {chat[:4]}… FAILED ({exc.__class__.__name__}).")
+    if not ok:
+        raise last_error or RuntimeError("Telegram: aucune destination")
 
 
 APP_URL = "https://serakatsuva.github.io/sera-indicator/"
