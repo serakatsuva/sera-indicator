@@ -25,7 +25,7 @@ struct CTrade{bool Buy(double,const string&,double,double,double,const string&);
  void SetExpertMagicNumber(long);void SetDeviationInPoints(ulong);void SetAsyncMode(bool);string ResultRetcodeDescription();};
 template<class A,class B> auto MathMax(A a,B b)->decltype(a+b); template<class A,class B> auto MathMin(A a,B b)->decltype(a+b);
 double MathAbs(double);double MathFloor(double);double MathCeil(double);double MathRound(double);double MathSqrt(double);
-template<class T> int ArrayResize(std::vector<T>&,int); template<class T> int ArraySize(const std::vector<T>&); template<class T> bool ArraySetAsSeries(std::vector<T>&,bool);
+template<class T> int ArrayResize(std::vector<T>&,int); template<class T> int ArraySize(const std::vector<T>&); template<class T> bool ArraySort(std::vector<T>&); template<class T> bool ArraySetAsSeries(std::vector<T>&,bool);
 int CopyRates(const string&,ENUM_TIMEFRAMES,int,int,std::vector<MqlRates>&); int CopyClose(const string&,ENUM_TIMEFRAMES,int,int,std::vector<double>&);
 void Print(...); void Alert(const string&); void Comment(...); bool SendNotification(const string&); bool SendMail(const string&,const string&); string AccountInfoString(E_STR);
 int StringFind(const string&,const string&,int=0); string StringSubstr(const string&,int,int=-1); int StringLen(const string&); int StringReplace(string&,const string&,const string&);

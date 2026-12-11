@@ -71,6 +71,7 @@ double MathAbs(double v){ return std::fabs(v); } double MathFloor(double v){ ret
 double MathRound(double v){ return std::round(v); } double MathCeil(double v){ return std::ceil(v); } double MathSqrt(double v){ return std::sqrt(v); }
 template<class T> int ArrayResize(std::vector<T>& v,int n){ v.resize(n); return n; }
 template<class T> int ArraySize(const std::vector<T>& v){ return (int)v.size(); }
+template<class T> bool ArraySort(std::vector<T>& v){ std::sort(v.begin(),v.end()); return true; }
 template<class T> bool ArraySetAsSeries(std::vector<T>&,bool){ return true; }
 
 int StringFind(const string& s,const string& sub,int start=0){ if(start<0) start=0; auto p=s.find(sub,start); return p==string::npos?-1:(int)p; }
@@ -153,6 +154,7 @@ datetime iTime(const string&,ENUM_TIMEFRAMES tf,int shift){ return (SIM_NOW/(lon
 // "Wave" symbols (scalping tests): trend of SIM_STEP per bar + a wave peaking on the last closed bar + wicks.
 std::map<string,bool> SIM_WAVE; double SIM_STEP=0.0002, SIM_AMP=0.0016, SIM_WICK=0.0003, SIM_PULL_SIZE=0.002;
 std::map<string,int> SIM_PULL, SIM_PULLDIR;
+std::map<string,int> SIM_SPIKE_AGO; double SIM_SPIKE_SIZE=0.01;   // v1.10 : spike GainX / PainX
 std::map<string,double> SIM_HAMMER;   // longue meche basse sur la derniere bougie (rebond sur la moyenne)   // last N bars pulled back against the trend (essoufflement)
 int CopyClose(const string& s,ENUM_TIMEFRAMES tf,int start,int count,std::vector<double>& out){
   double px=SIM_PRICE.count(s)?SIM_PRICE[s]:100; int dir=SIM_TREND.count(s)?SIM_TREND[s]:1; out.resize(count);
@@ -165,7 +167,10 @@ int CopyRates(const string& s,ENUM_TIMEFRAMES tf,int start,int count,std::vector
   for(int i=0;i<count;i++){ out[i].time=iTime(s,tf,start+count-1-i); out[i].open=i?c[i-1]:c[i]; out[i].close=c[i];
     out[i].high=wave?std::max(out[i].open,c[i])+px*SIM_WICK:std::max(out[i].open,c[i])*1.0005;
     out[i].low=wave?std::min(out[i].open,c[i])-px*SIM_WICK:std::min(out[i].open,c[i])*0.9995;
-    if(wave && i==count-1 && SIM_HAMMER.count(s)) out[i].low=std::min(out[i].open,c[i])-px*SIM_HAMMER[s]; }
+    if(wave && i==count-1 && SIM_HAMMER.count(s)) out[i].low=std::min(out[i].open,c[i])-px*SIM_HAMMER[s];
+    // spike contre la derive il y a SIM_SPIKE_AGO[s] bougies : longue meche (PainX vers le bas, GainX vers le haut)
+    if(SIM_SPIKE_AGO.count(s) && tf==PERIOD_M1 && i==count-1-SIM_SPIKE_AGO[s]){
+      if(SIM_TREND[s]>0) out[i].low=std::min(out[i].open,c[i])-px*SIM_SPIKE_SIZE; else out[i].high=std::max(out[i].open,c[i])+px*SIM_SPIKE_SIZE; } }
   return count; }
 std::string SymbolInfoString(const string&,int){ return ""; }
 int iMA(const string&,ENUM_TIMEFRAMES,int,int,ENUM_MA_METHOD,ENUM_APPLIED_PRICE){ return INVALID_HANDLE; }

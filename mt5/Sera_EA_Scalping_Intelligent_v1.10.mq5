@@ -1,7 +1,7 @@
 #property copyright "Sera EA Scalping Intelligent"
-#property version   "1.09"
+#property version   "1.10"
 #property strict
-#property description "Scalping M1 qui suit la bougie et la tendance (M5, M15) sur les indices Volatility, le Forex et la crypto (sans Boom/Crash). Plusieurs positions, benefice encaisse ou laisse courir, coupure au retournement."
+#property description "Scalping M1 qui suit la bougie et la tendance (M5, M15) sur les indices Volatility, le Forex, la crypto et GainX / PainX (sens de la derive, lot selon les spikes). Plusieurs positions, SL dynamique, coupure au retournement."
 
 #include <Trade/Trade.mqh>
 
@@ -12,6 +12,7 @@ input bool TradeForex=true;
 input bool TradeCrypto=true;                 // BTC, ETH, LTC, XRP, SOL...
 input bool TradeMetals=false;                // XAUUSD, XAGUSD
 input bool TradeJumpStepIndices=false;       // Jump / Step (sauts de prix)
+input bool TradePainGainX=true;              // v1.10 : PainX = BUY seulement, GainX = SELL seulement (sens de la derive entre les spikes)
 input int MaximumScannedSymbols=40;
 
 // --- Trading
@@ -20,6 +21,13 @@ input bool AllowRealAccount=true;
 input long MagicNumber=26103001;
 input int DeviationPoints=30;
 input int TimerSeconds=2;                    // controle des positions toutes les 2 s
+
+// --- GainX / PainX (v1.10) : scalping dans le sens de la derive, lot automatique selon la taille des spikes
+input double SpikeRiskPercent=2.0;           // perte maximale (% de l'equite) si le plus gros spike recent touche TOUTES les positions de l'indice
+input int SpikePositionsPerSymbol=3;         // positions ouvertes en meme temps par indice GainX / PainX
+input int SpikeSecondsBetweenEntries=20;     // delai minimum entre deux entrees sur le meme indice
+input double SpikeSizeFactor=6.0;            // une bougie M1 contre la derive plus grande que 6 x la bougie mediane = spike
+input int SpikeCooldownBars=3;               // apres un spike : attendre 3 bougies M1 avant une nouvelle entree
 
 // --- Analyse (M1 entree, M5 confirmation, M15 tendance)
 input int MinimumScore=60;                   // score 0-100 pour entrer (v1.02 : 60, plus actif)
@@ -99,6 +107,8 @@ struct ScalpView
    double   roomUp,roomDown;               // v1.07 : place jusqu'au dernier sommet / creux (0 = cassure, pas d'obstacle)
    datetime bar;
    string   trigger;                       // "cloture" ou "cassure"
+   int      drift,sinceSpike;              // v1.10 GainX / PainX : sens de la derive (+1 PainX, -1 GainX), bougies depuis le dernier spike
+   double   bigSpike;                      // v1.10 : plus gros spike des 300 dernieres bougies M1 (distance de prix)
 };
 
 double EmaAt(const double &v[],const int n,const int period,const int back)
@@ -268,13 +278,28 @@ int ScoreFor(const int dir,const TfState &m1,const TfState &m5,const TfState &m1
 }
 
 // ===================================================================================
-//  MARCHES : indices Volatility, Forex, crypto (Boom / Crash / GainX / PainX exclus)
+//  MARCHES : indices Volatility, Forex, crypto, GainX / PainX (v1.10) ; Boom / Crash exclus
 // ===================================================================================
+// Sens de la derive (Weltrade) : PainX monte entre deux chutes -> BUY ; GainX baisse entre deux sauts -> SELL.
+// SwitchX / BreakX / TrendX / FlipX changent de regime : exclus. Nom contenant les deux familles : exclu.
+int DriftSide(const string name)
+{
+   string up=name;
+   StringToUpper(up);
+   if(StringFind(up,"SWITCHX")>=0 || StringFind(up,"BREAKX")>=0 || StringFind(up,"TRENDX")>=0 || StringFind(up,"FLIPX")>=0) return 0;
+   bool pain=StringFind(up,"PAINX")>=0,gain=StringFind(up,"GAINX")>=0;
+   if(pain && !gain) return 1;
+   if(gain && !pain) return -1;
+   return 0;
+}
+
 string ScalpClass(const string name)
 {
    string up=name;
    StringToUpper(up);
+   if(DriftSide(name)!=0) return "SPIKE";
    if(StringFind(up,"BOOM")>=0 || StringFind(up,"CRASH")>=0 || StringFind(up,"GAINX")>=0 || StringFind(up,"PAINX")>=0) return "";
+   if(StringFind(up,"SWITCHX")>=0 || StringFind(up,"BREAKX")>=0 || StringFind(up,"TRENDX")>=0 || StringFind(up,"FLIPX")>=0) return "";
    if(StringFind(up,"JUMP")>=0 || StringFind(up,"STEP")>=0) return "JUMP";
    if(StringFind(up,"VOLATILITY")>=0 || StringFind(up,"FX VOL")>=0 || StringFind(up,"SFX VOL")>=0 || StringFind(up,"1HZ")==0 || StringFind(up,"R_")==0) return "VOL";
    string clean=up;
@@ -303,6 +328,7 @@ bool ClassEnabled(const string klass)
    if(klass=="CRYPTO") return TradeCrypto;
    if(klass=="METAL") return TradeMetals;
    if(klass=="JUMP") return TradeJumpStepIndices;
+   if(klass=="SPIKE") return TradePainGainX;
    return false;
 }
 
@@ -313,6 +339,7 @@ string ClassLabel(const string klass)
    if(klass=="CRYPTO") return "Crypto";
    if(klass=="METAL") return "Metal";
    if(klass=="JUMP") return "Jump/Step";
+   if(klass=="SPIKE") return "Gain/Pain";   // 9 caracteres : tient dans la colonne Type (11)
    return "-";
 }
 
@@ -374,6 +401,7 @@ void AddSymbol(const string name)
    g_views[n].atr=0; g_views[n].spread=0; g_views[n].rsi=50; g_views[n].adx=0; g_views[n].price=0;
    g_views[n].lastHigh=0; g_views[n].lastLow=0; g_views[n].ema9=0; g_views[n].trigger="";
    g_views[n].eng1=0; g_views[n].rej1=0; g_views[n].struct5=0; g_views[n].volState=0; g_views[n].roomUp=0; g_views[n].roomDown=0;
+   g_views[n].drift=DriftSide(name); g_views[n].sinceSpike=999; g_views[n].bigSpike=0;
 }
 
 void RefreshSymbols()
@@ -411,6 +439,60 @@ string SessionBlock(const string klass)
    return "";
 }
 
+// v1.10 GainX / PainX : spikes contre la derive sur les 300 dernieres bougies M1 cloturees.
+// Spike = bougie dont le mouvement contre la derive depasse SpikeSizeFactor x la bougie mediane (mediane : insensible aux spikes).
+bool SpikeStats(const string symbol,const int drift,int &since,double &biggest)
+{
+   since=999; biggest=0;
+   MqlRates r[];
+   ArraySetAsSeries(r,false);
+   int n=CopyRates(symbol,PERIOD_M1,1,300,r);
+   if(n<60) return false;
+   double ranges[];
+   ArrayResize(ranges,n);
+   for(int i=0;i<n;i++) ranges[i]=r[i].high-r[i].low;
+   ArraySort(ranges);
+   double median=ranges[n/2];
+   if(median<=0) return false;
+   for(int i=1;i<n;i++)
+   {
+      double against=drift>0?MathMax(r[i].open,r[i-1].close)-r[i].low:r[i].high-MathMin(r[i].open,r[i-1].close);
+      if(against>median*SpikeSizeFactor)
+      {
+         since=n-1-i;
+         if(against>biggest) biggest=against;
+      }
+   }
+   if(biggest<=0) biggest=median*SpikeSizeFactor*2.0;   // aucun spike recent : estimation prudente
+   return true;
+}
+
+// v1.10 : scalping GainX / PainX dans le sens de la derive. Score sur 100 ; jamais contre la derive.
+void AnalyzeSpike(ScalpView &v,const TfState &m1,const TfState &m5,const TfState &m15)
+{
+   int dir=v.drift;
+   string sideText=dir>0?"BUY":"SELL";
+   if(!SpikeStats(v.symbol,dir,v.sinceSpike,v.bigSpike)){ v.reason="historique M1 insuffisant (spikes)"; v.score=0; v.side=0; return; }
+   int score=40;                                                        // la derive est l'avantage de depart
+   if(v.t5==dir) score+=20; else if(v.t5==-dir) score-=25;
+   if(v.t15==dir) score+=10;
+   if(dir>0?m1.close>m1.open:m1.close<m1.open) score+=15;               // derniere bougie dans le sens de la derive
+   if(dir>0?(m1.rsi>=35 && m1.rsi<=62):(m1.rsi>=38 && m1.rsi<=65)) score+=15;   // pas encore etire
+   if(dir>0?m1.rsi>80:m1.rsi<20) score-=20;
+   score=(int)MathMax(0,MathMin(100,score));
+   v.buyScore=dir>0?score:0; v.sellScore=dir<0?score:0;
+   v.score=score; v.side=0;
+   if(v.sinceSpike<SpikeCooldownBars) v.reason="spike il y a "+IntegerToString(v.sinceSpike+1)+" bougie(s) : attente";
+   else if(v.t5==-dir) v.reason="tendance M5 contre la derive ("+sideText+")";
+   else if(score<MinimumScore) v.reason="score "+IntegerToString(score)+" < "+IntegerToString(MinimumScore)+" (derive "+sideText+")";
+   else
+   {
+      v.side=dir;
+      v.trigger="derive";
+      v.reason=sideText+" pret (derive, score "+IntegerToString(score)+")";
+   }
+}
+
 // Analyse d'un symbole a chaque nouvelle bougie M1 cloturee.
 void Analyze(ScalpView &v)
 {
@@ -428,6 +510,7 @@ void Analyze(ScalpView &v)
    double ratio=m1.atrAvg>0?m1.atr/m1.atrAvg:1.0;
    v.volState=ratio<0.5?-1:(ratio>3.0?1:0);
    // place avant l'obstacle le plus proche (sommet / creux des 20 bougies M1) ; au-dela = cassure, pas d'obstacle
+   if(v.klass=="SPIKE"){ v.volState=0; v.roomUp=0; v.roomDown=0; AnalyzeSpike(v,m1,m5,m15); return; }
    v.roomUp=m1.close>=m1.rangeHigh-m1.atr*0.1?0:m1.rangeHigh-m1.close;
    v.roomDown=m1.close<=m1.rangeLow+m1.atr*0.1?0:m1.close-m1.rangeLow;
    bool pullBuy=m1.low<=m1.emaSlow+m1.atr*0.2 && m1.close>m1.emaSlow;     // retour sur l'EMA21 puis cloture au-dessus
@@ -526,6 +609,37 @@ double LotForRisk(const string symbol,const double entry,const double sl)
    // petit compte : le lot minimum est accepte tant que son risque reste sous MinimumLotMaxRiskPercent de l'equite
    if(UseMinimumLotWhenRiskTooSmall && minLot>0 && perLot*minLot<=AccountInfoDouble(ACCOUNT_EQUITY)*MinimumLotMaxRiskPercent/100.0) return minLot;
    return 0;
+}
+
+// v1.10 GainX / PainX : le lot est calcule sur le pire cas realiste. Un spike traverse le SL d'un coup :
+// la perte d'une position = max(distance du SL, plus gros spike recent). Le budget SpikeRiskPercent couvre
+// toutes les positions de l'indice touchees en meme temps par ce spike.
+double LotForSpike(const string symbol,const double dist,const double bigSpike)
+{
+   double equity=AccountInfoDouble(ACCOUNT_EQUITY);
+   double lossDist=MathMax(dist,bigSpike);
+   double perLot=LossMoney(symbol,lossDist,1.0);
+   int slots=MathMax(1,SpikePositionsPerSymbol);
+   if(perLot<=0 || equity<=0) return 0;
+   double budget=equity*SpikeRiskPercent/100.0/slots;
+   double lots=NormalizeVolume(symbol,budget/perLot);
+   if(lots>0) return lots;
+   double minLot=SymbolInfoDouble(symbol,SYMBOL_VOLUME_MIN);
+   if(UseMinimumLotWhenRiskTooSmall && minLot>0 && perLot*minLot<=equity*MinimumLotMaxRiskPercent/100.0) return minLot;
+   return 0;
+}
+
+// v1.10 : aucune position de l'indice dans ce sens n'est en perte (condition pour en ajouter une autre).
+bool NoneLosing(const string symbol,const int dir)
+{
+   for(int i=PositionsTotal()-1;i>=0;i--)
+   {
+      ulong t=PositionGetTicket(i);
+      if(t<=0 || PositionGetInteger(POSITION_MAGIC)!=MagicNumber || PositionGetString(POSITION_SYMBOL)!=symbol) continue;
+      int d=PositionGetInteger(POSITION_TYPE)==POSITION_TYPE_BUY?1:-1;
+      if(d==dir && PositionGetDouble(POSITION_PROFIT)<0) return false;
+   }
+   return true;
 }
 
 string RKey(const ulong ticket){ return "SCALP_R_"+IntegerToString((long)ticket); }
@@ -816,18 +930,21 @@ bool TryEntry(ScalpView &v,const bool can_trade)
    string session=SessionBlock(v.klass);
    if(session!=""){ v.reason=sideText+" pret mais "+session; return false; }
    if(SeraPositions(v.symbol,-dir)>0){ v.reason=sideText+" pret : position inverse encore ouverte"; return false; }
+   bool spike=v.klass=="SPIKE";
+   if(spike && dir!=v.drift){ v.reason=sideText+" refuse : contre la derive"; return false; }
    int same=SeraPositions(v.symbol,dir);
-   int perSymbol=Netting()?1:MathMax(1,MaximumPositionsPerSymbol);
+   int perSymbol=Netting()?1:MathMax(1,spike?SpikePositionsPerSymbol:MaximumPositionsPerSymbol);
    if(same>=perSymbol){ v.reason=sideText+" : "+IntegerToString(same)+" position(s) deja ouverte(s), maximum atteint"; return false; }
-   if(same>0 && !AllSecured(v.symbol,dir)){ v.reason=sideText+" : ajout quand la position est securisee"; return false; }
+   if(same>0 && !spike && !AllSecured(v.symbol,dir)){ v.reason=sideText+" : ajout quand la position est securisee"; return false; }
+   if(same>0 && spike && !NoneLosing(v.symbol,dir)){ v.reason=sideText+" : ajout quand les positions ne sont plus en perte"; return false; }
    if(MaximumOpenPositions>0 && SeraPositions("",0)>=MaximumOpenPositions){ v.reason=sideText+" : nombre maximum de positions atteint"; return false; }
    if(GlobalVariableCheck(BarKey(v.symbol)) && (datetime)GlobalVariableGet(BarKey(v.symbol))==FormingBar(v.symbol)) return false;   // une entree par bougie
-   if(GlobalVariableCheck(LastKey(v.symbol)) && TimeCurrent()-(datetime)GlobalVariableGet(LastKey(v.symbol))<MinimumSecondsBetweenEntries)
+   if(GlobalVariableCheck(LastKey(v.symbol)) && TimeCurrent()-(datetime)GlobalVariableGet(LastKey(v.symbol))<(spike?SpikeSecondsBetweenEntries:MinimumSecondsBetweenEntries))
    { v.reason=sideText+" : delai entre deux entrees"; return false; }
 
    MqlTick tick;
    if(!SymbolInfoTick(v.symbol,tick) || tick.bid<=0){ v.reason="pas de prix"; return false; }
-   if(v.klass!="VOL" && v.klass!="JUMP" && TimeCurrent()-tick.time>180){ v.reason="marche ferme (pas de cotation)"; return false; }
+   if(v.klass!="VOL" && v.klass!="JUMP" && !spike && TimeCurrent()-tick.time>180){ v.reason="marche ferme (pas de cotation)"; return false; }
    double spread=tick.ask-tick.bid;
    v.spread=spread;
    if(v.atr<=0){ v.reason="ATR M1 indisponible"; return false; }
@@ -847,12 +964,12 @@ bool TryEntry(ScalpView &v,const bool can_trade)
    int digits=(int)SymbolInfoInteger(v.symbol,SYMBOL_DIGITS);
    sl=NormalizeDouble(sl,digits); tp=NormalizeDouble(tp,digits);
 
-   double volume=LotForRisk(v.symbol,price,sl);
+   double volume=spike?LotForSpike(v.symbol,dist,v.bigSpike):LotForRisk(v.symbol,price,sl);
    if(volume<=0)
    {
       double minLot=SymbolInfoDouble(v.symbol,SYMBOL_VOLUME_MIN);
       double equity=AccountInfoDouble(ACCOUNT_EQUITY);
-      double pct=equity>0?LossMoney(v.symbol,dist,minLot)/equity*100.0:0;
+      double pct=equity>0?LossMoney(v.symbol,spike?MathMax(dist,v.bigSpike):dist,minLot)/equity*100.0:0;
       v.reason=sideText+" : lot min. risque "+DoubleToString(pct,1)+"% (max "+DoubleToString(MinimumLotMaxRiskPercent,1)+"%)";
       return false;
    }
@@ -865,7 +982,7 @@ bool TryEntry(ScalpView &v,const bool can_trade)
 
    trade.SetExpertMagicNumber(MagicNumber);
    trade.SetDeviationInPoints(DeviationPoints);
-   string comment="Sera Scalping v1.09";
+   string comment="Sera Scalping v1.10";
    bool sent=dir>0?trade.Buy(volume,v.symbol,0,sl,tp,comment):trade.Sell(volume,v.symbol,0,sl,tp,comment);
    if(!sent){ v.reason="ordre refuse : "+trade.ResultRetcodeDescription(); Print("Sera Scalping: ordre refuse ",v.symbol," ",trade.ResultRetcodeDescription()); return false; }
    GlobalVariableSet(LastKey(v.symbol),(double)TimeCurrent());
@@ -901,7 +1018,7 @@ void RefreshAnalysis()
 // au-dela de l'EMA9, dans le sens de la tendance M5, M15 pas contre, RSI pas epuise, score suffisant.
 int BreakoutSide(ScalpView &v)
 {
-   if(!EnterIntraBar || !v.valid || v.atr<=0) return 0;
+   if(!EnterIntraBar || !v.valid || v.atr<=0 || v.klass=="SPIKE") return 0;   // GainX / PainX : entree a la cloture seulement
    MqlTick tick;
    if(!SymbolInfoTick(v.symbol,tick)) return 0;
    double buffer=MathMax(tick.ask-tick.bid,v.atr*0.05);
@@ -1097,7 +1214,7 @@ void RenderDashboard(const bool can_trade,const string pause)
    bool algo=TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) && MQLInfoInteger(MQL_TRADE_ALLOWED);
    bool demo=AccountInfoInteger(ACCOUNT_TRADE_MODE)==ACCOUNT_TRADE_MODE_DEMO;
    string account=demo?"DEMO":"REEL";
-   PanelText(line++,"SERA EA SCALPING INTELLIGENT v1.09",amber,10);
+   PanelText(line++,"SERA EA SCALPING INTELLIGENT v1.10",amber,10);
    if(can_trade) PanelText(line++,"BOT ACTIF  |  compte "+account+"  |  scalping M1 : cloture + cassure"+(EnterIntraBar?"":" (cassure off)"),green);
    else if(!algo) PanelText(line++,"BOT EN PAUSE  |  activez le bouton Algo Trading de MT5",red);
    else if(pause!="") PanelText(line++,"BOT EN PAUSE  |  "+pause,red);
@@ -1149,7 +1266,7 @@ void RenderDashboard(const bool can_trade,const string pause)
    // Marches
    PanelText(line++,"",grey);
    int n=ArraySize(g_views);
-   PanelText(line++,"MARCHES SCANNES ("+IntegerToString(n)+") : Volatility, Forex, crypto - les meilleurs scores d'abord",amber);
+   PanelText(line++,"MARCHES SCANNES ("+IntegerToString(n)+") : Volatility, Forex, crypto, Gain/Pain - meilleurs scores d'abord",amber);
    if(n==0) PanelText(line++,"  Aucun symbole compatible dans la Market Watch (ajoutez Volatility 75 Index, EURUSD, BTCUSD...)",red);
    else PanelText(line++,"  "+Pad("Symbole",27)+Pad("Type",11)+Pad("M15",8)+Pad("M5",8)+Pad("Bougie",8)+Pad("Score",7)+"Etat",grey);
    int order[];
@@ -1217,7 +1334,7 @@ int OnInit()
    trade.SetAsyncMode(false);
    RefreshSymbols();
    EventSetTimer(MathMax(1,TimerSeconds));
-   Print("Sera EA Scalping Intelligent v1.09 : ",ArraySize(g_views)," symboles (Volatility / Forex / crypto), lot minimum x",LotMultiplier(),
+   Print("Sera EA Scalping Intelligent v1.10 : ",ArraySize(g_views)," symboles (Volatility / Forex / crypto / GainX-PainX), lot minimum x",LotMultiplier(),
          ", objectif +",DoubleToString(TakeProfitMoney,2)," $ par position, ",MaximumPositionsPerSymbol," position(s) max par symbole");
    if(ArraySize(g_views)==0)
       Print("Sera Scalping: aucun symbole compatible. Ajoutez des symboles a la Market Watch ou renseignez SymbolsList.");

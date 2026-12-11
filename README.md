@@ -191,6 +191,13 @@ Testeur de stratégie MT5 sur votre compte Weltrade.
 
 Le bouton **Ouvrir** du tableau des signaux ouvre le graphique du marché et y **dessine la position** : zone rouge entrée → SL, zone verte entrée → TP3, lignes ENTRÉE (avec le sens), SL, TP1, TP2, TP3 et leurs prix. Les objets restent en place quand on change d’unité de temps (M1 à D1). Si le graphique de l’EA est lui-même sur un marché qui a un signal, la position y est dessinée aussi.
 
+### Scalping v1.10 — GainX / PainX (sens de la dérive, lot selon les spikes)
+
+- Nouveau type de marché **Gain/Pain** (`TradePainGainX=true`) : PainX en **BUY** seulement, GainX en **SELL** seulement (SwitchX, BreakX, TrendX, FlipX exclus).
+- Spikes mesurés sur les 300 dernières bougies M1 (bougie contre la dérive > `SpikeSizeFactor` × bougie médiane) ; pas d'entrée pendant `SpikeCooldownBars` bougies après un spike.
+- Lot automatique : si le plus gros spike récent touche **toutes** les positions de l'indice, la perte reste ≤ `SpikeRiskPercent` (2 %) de l'équité.
+- Jusqu'à `SpikePositionsPerSymbol` (3) positions par indice, une nouvelle à chaque clôture M1 tant que les précédentes ne sont pas en perte ; SL dynamique de la v1.09.
+
 ### Scalping v1.09 — SL dynamique activé par défaut
 
 - `LetProfitsRun=true` par défaut : objectif atteint et tendance qui continue = 70 % du gain verrouillé et SL suiveur à 1 ATR M1, au lieu de fermer tout de suite. `false` = retour à la fermeture à l'objectif.
@@ -371,7 +378,7 @@ GitHub Pages ne reçoit aucun identifiant MT5. L’EA s’exécute dans le termi
 
 ## Sera EA Scalping Intelligent — Volatility, Forex et crypto
 
-`mt5/Sera_EA_Scalping_Intelligent_v1.09.mq5` est un EA de **scalping** indépendant des signaux du site : toute l’analyse se fait **dans MT5**, sur les bougies du broker (Deriv, Weltrade ou autre). Installation : un seul graphique (n’importe lequel, M1 conseillé), Algo Trading activé, aucune adresse WebRequest nécessaire.
+`mt5/Sera_EA_Scalping_Intelligent_v1.10.mq5` est un EA de **scalping** indépendant des signaux du site : toute l’analyse se fait **dans MT5**, sur les bougies du broker (Deriv, Weltrade ou autre). Installation : un seul graphique (n’importe lequel, M1 conseillé), Algo Trading activé, aucune adresse WebRequest nécessaire.
 
 - **Marchés** : tous les symboles compatibles de la *Market Watch* (ou la liste `SymbolsList`) — indices **Volatility** (10 à 300, versions 1s, FX Vol / SFX Vol Weltrade), **Forex**, **crypto** (BTC, ETH, LTC, XRP, SOL…). **Boom, Crash, GainX et PainX sont exclus** ; métaux et Jump/Step désactivés par défaut.
 - **Entrée** : la tendance **M15** (prix et EMA50 qui monte/descend), la tendance **M5** (EMA9/EMA21, ADX) et la **bougie M1** cloturée (corps franc au-delà de l’EMA9) doivent aller dans le même sens, avec un score ≥ 70/100 (RSI, cassure de la bougie précédente, pas d’épuisement ni de prix trop étiré). Spread ≤ 25 % de la distance du stop loss.

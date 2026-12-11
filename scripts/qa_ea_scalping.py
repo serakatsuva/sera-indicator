@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Runs Sera EA Scalping Intelligent (compiled as C++ against the MT5 simulator tests/mql/mt5sim.h)
 through a full scalping session and checks:
-  - only Volatility / Forex / crypto symbols are traded (Boom, Crash, Jump, other indices excluded),
+  - only Volatility / Forex / crypto / GainX-PainX symbols are traded (Boom, Crash, Jump, SwitchX, other indices excluded),
+  - GainX / PainX: drift direction only, wait after a spike, several positions, lot sized on the biggest recent spike,
   - entries follow the candle and the trend (BUY in up-trends, SELL in down-trends),
   - several positions per symbol, added only once the previous ones are secured, never more than the maximum,
   - profit is locked (stop moved to entry / trailing) while the trend continues,
@@ -61,12 +62,25 @@ int main(int argc,char** argv){
   W world[]={{"Volatility 75 Index",1000,1},{"Volatility 100 (1s) Index",800,-1},{"EURUSD",1.085,-1},{"BTCUSD",60000,1},
              {"Volatility 50 Index",500,1},{"Volatility 25 Index",700,1},{"Boom 1000 Index",12000,1},{"Crash 500 Index",3000,-1},{"Jump 25 Index",900,1},{"US Tech 100",18000,1}};
   for(auto& w:world){ SIM_PRICE[w.name]=w.px; SIM_TREND[w.name]=w.dir; SIM_WAVE[w.name]=true; }
+  if(mode=="spike"){   // v1.10 : GainX / PainX (derive), SwitchX exclu ; spike GainX a l'instant -> attente
+    SIM_PRICE["PainX 800"]=1000; SIM_TREND["PainX 800"]=1;  SIM_WAVE["PainX 800"]=true; SIM_SPIKE_AGO["PainX 800"]=20;
+    SIM_PRICE["GainX 800"]=2000; SIM_TREND["GainX 800"]=-1; SIM_WAVE["GainX 800"]=true; SIM_SPIKE_AGO["GainX 800"]=0;
+    SIM_PRICE["SwitchX 600"]=1500; SIM_TREND["SwitchX 600"]=1; SIM_WAVE["SwitchX 600"]=true; }
   SIM_PULL["Volatility 50 Index"]=1;        // derniere bougie hesitante : pas d'entree a la cloture
   SIM_HAMMER["Volatility 25 Index"]=0.004;  // retour sur l'EMA21 + longue meche basse : rebond dans la tendance
   SIM_NOW=1793182830;                       // mercredi 28/10/2026 10:00:30 UTC
   OnInit();
   dump("DEMARRAGE");
   for(int i=0;i<ArraySize(g_views);i++) printf("VIEW %s class=%s score=%d side=%d reason=%s\n",g_views[i].symbol.c_str(),g_views[i].klass.c_str(),g_views[i].score,g_views[i].side,g_views[i].reason.c_str());
+  if(mode=="spike"){
+    for(int i=0;i<ArraySize(g_views);i++) if(g_views[i].klass=="SPIKE")
+      printf("SPIKEVIEW %s drift=%d since=%d big=%.4f\n",g_views[i].symbol.c_str(),g_views[i].drift,g_views[i].sinceSpike,g_views[i].bigSpike);
+    for(int step=1;step<=4;step++){ move("PainX 800",0.0025); SIM_NOW+=60; OnTimer(); char t[64]; snprintf(t,sizeof t,"DERIVE PAINX %d",step); dump(t); }
+    SIM_SPIKE_AGO["GainX 800"]=6; move("GainX 800",-0.0025); SIM_NOW+=60; OnTimer(); dump("GAINX APRES ATTENTE");
+    printf("EQUITY %.2f\n",AccountInfoDouble(ACCOUNT_EQUITY));
+    printf("=== LOG ===\n"); for(auto& l:SIM_LOG) printf("%s\n",l.c_str());
+    return 0;
+  }
   if(mode=="tp"){
     double open=0,vol=1; for(auto& p:SIM_POS) if(p.symbol=="Volatility 75 Index"){ open=p.open; vol=p.volume; }
     SIM_PRICE["Volatility 75 Index"]=open+0.35/vol; SIM_NOW+=10; OnTimer(); dump("OBJECTIF +0,35 $");
@@ -207,6 +221,30 @@ def main() -> int:
     hits = [float(x) for x in re.findall(r"^STOPHIT Volatility 75 Index (-?[0-9.]+)", be, re.M)]
     if not hits or min(hits) < 0:
         errors.append(f"a position that was in gain finished with a loss after the market turned ({hits})")
+    # v1.10 : GainX / PainX — sens de la derive seulement, attente apres un spike, plusieurs positions, lot selon le spike
+    sp = subprocess.run([str(exe), "spike"], capture_output=True, text=True, timeout=300).stdout
+    if "VIEW SwitchX 600 " in sp:
+        errors.append("SwitchX should not be scanned (regime changes)")
+    if re.search(r"^POS PainX 800 SELL", sp, re.M) or re.search(r"^POS GainX 800 BUY", sp, re.M):
+        errors.append("a GainX / PainX position was opened against the drift")
+    start = sp.split("=== DERIVE PAINX 1")[0]
+    if re.search(r"^POS GainX 800 ", start, re.M) or not re.search(r"VIEW GainX 800 class=SPIKE .*reason=spike il y a 1 bougie", start):
+        errors.append("GainX entered right after a spike (it must wait SpikeCooldownBars)")
+    pain_counts = [len(re.findall(r"^POS PainX 800 BUY", sec, re.M)) for sec in re.split(r"^=== ", sp, flags=re.M)]
+    if max(pain_counts or [0]) < 2:
+        errors.append(f"PainX: several BUY positions expected while the drift continues, saw up to {max(pain_counts or [0])}")
+    if max(pain_counts or [0]) > 3:
+        errors.append(f"PainX: more than SpikePositionsPerSymbol (3) positions ({max(pain_counts)})")
+    if not re.search(r"^POS GainX 800 SELL", sp.split("=== GAINX APRES ATTENTE")[-1], re.M):
+        errors.append("GainX: no SELL in the drift direction once the spike cooldown was over")
+    big = re.search(r"SPIKEVIEW PainX 800 drift=1 since=\d+ big=([0-9.]+)", sp)
+    vols = [float(v) for v in re.findall(r"^POS PainX 800 BUY vol=([0-9.]+)", sp.split("=== GAINX")[0].split("=== DERIVE PAINX 4")[-1], re.M)]
+    if not big or not vols or float(big.group(1)) <= 0:
+        errors.append("PainX: spike size or positions missing")
+    else:
+        worst = sum(vols) * float(big.group(1))   # simulateur : 1 point x 1 lot = 1 $
+        if worst > 1000 * 0.02 * 1.05:
+            errors.append(f"PainX lot too big: the biggest spike on all positions would lose {worst:.2f} $ (> 2 % of 1000 $)")
     tp = subprocess.run([str(exe), "tp"], capture_output=True, text=True, timeout=300).stdout
     # v1.09 : LetProfitsRun=true par défaut. À l'objectif (+0,30 $), la position est soit fermée avec le gain,
     # soit gardée parce que la tendance continue, mais alors son SL verrouille au moins 70 % du gain.
