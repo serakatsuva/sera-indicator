@@ -74,7 +74,16 @@ export function liveText(targets, trades, prices, now = Date.now()) {
       `  Prix ${fmt(px)} · ${px ? rr(rMultiple(t, px)) : '—'} · stop ${fmt(t.sl)}`,
       `  Prochain : ${next[0]} ${fmt(next[1])}${dist}`);
   }
-  lines.push('', `Surveillance : ${targets?.markets_watched ?? '—'} analyses (moteur ~5 min) · prix en direct Deriv.`, 'Résultats non garantis.');
+  const board = targets?.board || [];
+  lines.push('', `📊 SIGNAUX DE L'APP (${board.length})`);
+  if (!board.length) lines.push('• aucun marché ne prépare de BUY / SELL');
+  for (const b of board.slice(0, 18)) {
+    const px = prices.get(b.symbol);
+    lines.push(`${b.side === 'BUY' ? '▲' : '▼'} ${b.market} · ${b.side} · ${b.mode === 'swing' ? 'Swing' : 'Day'} · ${b.confidence ?? '—'} %${px ? ` · ${fmt(px)}` : ''}`, `   ${b.tag}`);
+  }
+  if (board.length > 18) lines.push(`… et ${board.length - 18} autres dans l'app`);
+  lines.push('', `Surveillance : ${targets?.markets_watched ?? '—'} analyses (moteur ~5 min) · prix en direct Deriv.`,
+    '⚠️ Day non validé = signal de l\'app sans avantage mesuré ; ⛔ = type de signal qui perd en réel.', 'Résultats non garantis.');
   return lines.join('\n');
 }
 
@@ -177,7 +186,7 @@ async function run() {
         else if ((e.stage ?? 0) > cur.stage) Object.assign(cur, { stage: e.stage, sl: e.sl });
       }
       for (const k of [...trades.keys()]) if (!keys.has(k)) trades.delete(k);
-      feed.want([...(targets.pending || []).map(p => p.symbol), ...[...trades.values()].map(t => t.symbol)]);
+      feed.want([...(targets.pending || []).map(p => p.symbol), ...[...trades.values()].map(t => t.symbol), ...(targets.board || []).slice(0, 18).map(b => b.symbol)]);
     } catch (e) { console.log(`Sera live: ${e.message}`); }
 
     const events = [];

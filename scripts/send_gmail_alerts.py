@@ -549,10 +549,30 @@ def write_live_targets(signals: dict[str, Any], playbook: dict[str, Any], state:
                         "entry": _num(plan.get("suggested_entry") or lv.get("entry")), "sl": _num(lv.get("sl")), "tp1": _num(lv.get("tp1"))})
     trades = [{"key": k, **{f: v.get(f) for f in ("market", "symbol", "side", "source", "entry", "sl", "sl0", "tp1", "tp2", "tp3", "stage", "opened")}}
               for k, v in (state.get("trades") or {}).items()]
+    # Tableau des signaux de l'app (onglet Signaux) : chaque marché qui prépare un BUY / SELL, avec une étiquette de fiabilité.
+    board = []
+    for row in signals.get("markets") or []:
+        engine = row.get("decision_engine") or {}
+        side = row.get("final_verdict") if row.get("final_verdict") in ("BUY", "SELL") else (
+            row.get("setup_direction") if row.get("setup_direction") in ("BUY", "SELL") else None)
+        if not side:
+            continue
+        if (row.get("precision_gate") or {}).get("blocked") or pending_blocked(row, side):
+            tag = "⛔ filtré (perdant en réel)"
+        elif row.get("final_verdict") in ("BUY", "SELL"):
+            tag = "🟢 validé"
+        elif row.get("mode") == "swing":
+            tag = "🟠 en attente"
+        else:
+            tag = "⚠️ Day, non validé"
+        board.append({"market": row.get("market"), "symbol": row.get("symbol"), "mode": row.get("mode"), "side": side,
+                      "confidence": row.get("final_confidence"), "progress": engine.get("confirmation_progress"), "tag": tag})
+    rank = {"🟢 validé": 0, "🟠 en attente": 1, "⚠️ Day, non validé": 2, "⛔ filtré (perdant en réel)": 3}
+    board.sort(key=lambda b: (rank.get(b["tag"], 9), -(_num(b["confidence"]) or 0)))
     from datetime import datetime, timezone
     save(LIVE_TARGETS, {"updated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                         "markets_watched": len(signals.get("markets") or []) + len(playbook.get("markets") or []),
-                        "pending": pending, "trades": trades})
+                        "pending": pending, "trades": trades, "board": board})
 
 
 def maybe_recap(tg_token: str, tg_chat: str, signals: dict[str, Any], playbook: dict[str, Any], state: dict[str, Any], now: int) -> None:
