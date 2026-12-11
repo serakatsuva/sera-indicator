@@ -180,6 +180,72 @@ def send_telegram(token: str, chat_id: str, text: str):
         raise last_error or RuntimeError("Telegram: aucune destination")
 
 
+def send_telegram_photo(token: str, chat_id: str, png: bytes, caption: str):
+    """Envoie une image (graphique de position) avec légende à chaque destination."""
+    import uuid
+    url = f"https://api.telegram.org/bot{token}/sendPhoto"
+    chats = [c.strip() for c in str(chat_id).split(",") if c.strip()]
+    ok, last_error = 0, None
+    for chat in chats:
+        boundary = uuid.uuid4().hex
+        parts = []
+        for name, value in (("chat_id", chat), ("caption", caption[:1024])):
+            parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n".encode("utf-8"))
+        parts.append(f"--{boundary}\r\nContent-Disposition: form-data; name=\"photo\"; filename=\"position.png\"\r\n"
+                     f"Content-Type: image/png\r\n\r\n".encode("utf-8") + png + b"\r\n")
+        parts.append(f"--{boundary}--\r\n".encode("utf-8"))
+        req = urllib.request.Request(url, data=b"".join(parts), method="POST",
+                                     headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                if resp.status != 200:
+                    raise RuntimeError(f"Telegram HTTP {resp.status}")
+            ok += 1
+        except Exception as exc:
+            last_error = exc
+            reason = exc.__class__.__name__
+            try:
+                reason = json.loads(exc.read().decode("utf-8")).get("description") or reason
+            except Exception:
+                pass
+            print(f"Sera Telegram photo: destination {chat[:4]}… FAILED ({reason}).")
+    if not ok:
+        raise last_error or RuntimeError("Telegram: aucune destination")
+
+
+_CANDLE_CACHE: dict[str, Any] = {}
+
+
+def position_png(symbol: Any, market: Any, side: Any, entry: Any, sl: Any, tps: list[Any], status: str, subtitle: str) -> bytes | None:
+    """Graphique de la position (bougies H1 réelles du cycle + entrée / SL / TP). None si impossible."""
+    try:
+        from position_chart import render_position
+        if "series" not in _CANDLE_CACHE:
+            _CANDLE_CACHE["series"] = (load(CANDLES, {}) or {}).get("series") or {}
+        rows = _CANDLE_CACHE["series"].get(f"{symbol}:H1") or []
+        if len(rows) < 20:
+            return None
+        return render_position(str(market or symbol), str(side), entry, sl, [t for t in tps if t], rows, status, subtitle, "H1")
+    except Exception as exc:
+        print(f"Sera chart: {symbol} skipped ({exc.__class__.__name__}).")
+        return None
+
+
+def send_signal(token: str, chat: str, text: str, png: bytes | None) -> None:
+    """Signal avec son graphique (légende = texte) ; texte seul si l'image manque ou échoue."""
+    if png:
+        try:
+            if len(text) <= 1024:
+                send_telegram_photo(token, chat, png, text)
+            else:
+                send_telegram_photo(token, chat, png, text.split("\n", 1)[0])
+                send_telegram(token, chat, text)
+            return
+        except Exception:
+            pass
+    send_telegram(token, chat, text)
+
+
 APP_URL = "https://serakatsuva.github.io/sera-indicator/"
 
 
@@ -244,6 +310,7 @@ def watch_items(signals: dict[str, Any], playbook: dict[str, Any]) -> dict[str, 
                        else "Repli dans le sens de la dérive en cours : attendre le balayage de liquidité."),
             "levels": _levels_text(lv.get("entry"), lv.get("sl"), lv.get("tp1")),
             "fp": f"{side}|{row.get('closed_at')}",
+            "chart": (row.get("symbol"), row.get("market"), side, lv.get("entry"), lv.get("sl"), [lv.get("tp1"), lv.get("tp2"), lv.get("tp3")], "Stratégie de dérive"),
         }
     for row in signals.get("markets") or []:
         if row.get("mode") != "swing" or (row.get("precision_gate") or {}).get("blocked"):
@@ -263,26 +330,36 @@ def watch_items(signals: dict[str, Any], playbook: dict[str, Any]) -> dict[str, 
                        f"Confirmation {engine.get('confirmation_progress','—')} · score {engine.get('score','—')} · conditions {engine.get('condition_pass_percent','—')} %."),
             "levels": _levels_text(plan.get("suggested_entry") or lv.get("entry"), lv.get("sl"), lv.get("tp1")),
             "fp": f"{side}",
+            "chart": (row.get("symbol"), row.get("market"), side, plan.get("suggested_entry") or lv.get("entry"), lv.get("sl"),
+                      [lv.get("tp1"), lv.get("tp2"), lv.get("tp3")], "Swing H1/H4/D1"),
         }
     return items
 
 
-def watch_message(current: dict[str, dict[str, Any]], previous: dict[str, str]) -> str | None:
-    """previous: key -> 'STATUS|fp'. Returns the Telegram text for what changed, or None."""
-    blocks = []
+def watch_changes(current: dict[str, dict[str, Any]], previous: dict[str, str]) -> tuple[list[dict[str, Any]], list[str]]:
+    """Nouveaux signaux en attente (envoyés avec graphique) et annulations (texte)."""
+    pending, cancels = [], []
     for key, it in current.items():
         token = f"{it['status']}|{it['fp']}|{it['title']}"
-        if previous.get(key) == token:
-            continue
-        if it["status"] == "VALID":
+        if previous.get(key) == token or it["status"] == "VALID":
             continue  # les signaux validés partent dans l'alerte détaillée 🟢 (Swing / Drift Playbook)
-        else:
-            blocks.append(f"🟠 EN ATTENTE — {it['title']}\n{it['detail']}\n{it['levels']}\nNe pas entrer avant 🟢.")
+        pending.append(it)
     for key, token in previous.items():
         if key not in current and token.startswith("PENDING"):
             parts = token.split("|")
             name = parts[-1] if len(parts) >= 3 else key.split(":", 1)[1]  # le titre (sans "|") est toujours en dernier
-            blocks.append(f"⚫ ANNULÉ — {name}\nLe signal a disparu sans validation : ne pas entrer.\n🚨 Si tu étais déjà en position, COUPE maintenant.")
+            cancels.append(f"⚫ ANNULÉ — {name}\nLe signal a disparu sans validation : ne pas entrer.\n🚨 Si tu étais déjà en position, COUPE maintenant.")
+    return pending, cancels
+
+
+def pending_caption(it: dict[str, Any]) -> str:
+    return f"🟠 EN ATTENTE — {it['title']}\n{it['detail']}\n{it['levels']}\nNe pas entrer avant 🟢.\n\nRésultats non garantis."
+
+
+def watch_message(current: dict[str, dict[str, Any]], previous: dict[str, str]) -> str | None:
+    """Version texte de tous les changements (utilisée quand les images ne sont pas disponibles)."""
+    pending, cancels = watch_changes(current, previous)
+    blocks = [pending_caption(it).replace("\n\nRésultats non garantis.", "") for it in pending] + cancels
     if not blocks:
         return None
     return "Sera Indicator · suivi des signaux\n\n" + "\n\n".join(blocks) + "\n\nRésultats non garantis."
@@ -291,14 +368,18 @@ def watch_message(current: dict[str, dict[str, Any]], previous: dict[str, str]) 
 def run_watch(tg_token: str, tg_chat: str, signals: dict[str, Any], playbook: dict[str, Any], state: dict[str, Any]) -> None:
     previous = state.get("watch") or {}
     current = watch_items(signals, playbook)
-    text = watch_message(current, previous)
-    if text:
-        try:
-            send_telegram(tg_token, tg_chat, text)
-            print(f"Sera Telegram watch: sent ({text.count('🟠 EN ATTENTE')} en attente, {text.count('⚫ ANNULÉ')} annulé).")
-        except Exception as exc:
-            print(f"Sera Telegram watch: FAILED ({exc.__class__.__name__}).")
-            return
+    pending, cancels = watch_changes(current, previous)
+    try:
+        for it in pending:
+            sym, market, side, entry, sl, tps, sub = it["chart"]
+            send_signal(tg_token, tg_chat, pending_caption(it), position_png(sym, market, side, entry, sl, tps[:1], "PENDING", sub + " · attendre la validation"))
+        if cancels:
+            send_telegram(tg_token, tg_chat, "Sera Indicator · suivi des signaux\n\n" + "\n\n".join(cancels))
+        if pending or cancels:
+            print(f"Sera Telegram watch: sent ({len(pending)} en attente, {len(cancels)} annulé).")
+    except Exception as exc:
+        print(f"Sera Telegram watch: FAILED ({exc.__class__.__name__}).")
+        return
     state["watch"] = {k: f"{v['status']}|{v['fp']}|{v['title']}" for k, v in current.items()}
 
 
@@ -517,6 +598,21 @@ def main(test: bool = False):
             try:
                 send_telegram(tg_token, tg_chat, text)
                 print("Sera test: Telegram OK.")
+                # essai du graphique de position sur un trade en cours (ou un signal en attente)
+                targets = load(LIVE_TARGETS, {})
+                t = next(iter(targets.get("trades") or []), None) or next(iter(targets.get("pending") or []), None)
+                if t:
+                    tps = [t.get("tp1"), t.get("tp2"), t.get("tp3")]
+                    png = position_png(t.get("symbol"), t.get("market") or t.get("title", "").split(" · ")[0], t.get("side"), t.get("entry"), t.get("sl"),
+                                       tps, "VALID" if t.get("stage") is not None else "PENDING",
+                                       "Essai du graphique · " + ("trade en cours" if t.get("stage") is not None else "signal en attente"))
+                    if png:
+                        send_telegram_photo(tg_token, tg_chat, png,
+                                            f"🧪 Essai du graphique de position\n{t.get('market') or t.get('title')} · {t.get('side')}\n"
+                                            + _levels_text(t.get("entry"), t.get("sl"), t.get("tp1")))
+                        print("Sera test: chart OK.")
+                    else:
+                        print("Sera test: chart unavailable (no candles).")
             except Exception as exc:
                 print(f"Sera test: Telegram FAILED ({exc.__class__.__name__}: {exc}).")
         else:
@@ -569,7 +665,12 @@ def main(test: bool = False):
         pb_ok = False
         if tg_on:
             try:
-                send_telegram(tg_token, tg_chat, pb_text); pb_ok = True
+                for r in pb_changed:
+                    lv = r.get("levels") or {}
+                    cap = "🟢 VALIDÉ · Drift Playbook (stratégie mesurée)\n\n" + playbook_row(r) + "\n\nRésultats passés mesurés, aucun gain garanti."
+                    send_signal(tg_token, tg_chat, cap, position_png(r.get("symbol"), r.get("market"), r.get("final_verdict"), lv.get("entry"), lv.get("sl"),
+                                                                     [lv.get("tp1"), lv.get("tp2"), lv.get("tp3")], "VALID", "Stratégie de dérive · mode précision"))
+                pb_ok = True
                 print(f"Sera Telegram playbook alert: sent {len(pb_changed)} signal(s).")
             except Exception as exc:
                 print(f"Sera Telegram playbook alert: FAILED ({exc.__class__.__name__}).")
@@ -631,9 +732,13 @@ def main(test: bool = False):
             print(f"Sera Gmail alert: FAILED ({exc.__class__.__name__}).")
     if tg_on:
         try:
-            text = "🟢 " + subject + "\n\n" + "\n\n".join(short_row(row) for row in actionable)
-            text += "\n\nAucun gain n'est garanti. Verifier l'etat d'entree avant d'agir."
-            send_telegram(tg_token, tg_chat, text)
+            for row in actionable:
+                lv = row.get("levels") or row.get("projected_levels") or {}
+                plan = row.get("setup_entry_plan") or {}
+                cap = "🟢 VALIDÉ · Swing\n\n" + short_row(row) + "\n\nAucun gain n'est garanti. Vérifier l'état d'entrée avant d'agir."
+                send_signal(tg_token, tg_chat, cap, position_png(row.get("symbol"), row.get("market"), row.get("final_verdict"),
+                                                                 plan.get("suggested_entry") or lv.get("entry"), lv.get("sl"),
+                                                                 [lv.get("tp1"), lv.get("tp2"), lv.get("tp3")], "VALID", "Swing H1/H4/D1"))
             delivered = True
             print(f"Sera Telegram alert: sent {len(actionable)} setup(s).")
         except Exception as exc:
