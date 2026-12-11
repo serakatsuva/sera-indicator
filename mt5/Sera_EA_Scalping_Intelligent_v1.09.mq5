@@ -1,5 +1,5 @@
 #property copyright "Sera EA Scalping Intelligent"
-#property version   "1.08"
+#property version   "1.09"
 #property strict
 #property description "Scalping M1 qui suit la bougie et la tendance (M5, M15) sur les indices Volatility, le Forex et la crypto (sans Boom/Crash). Plusieurs positions, benefice encaisse ou laisse courir, coupure au retournement."
 
@@ -49,7 +49,7 @@ input double TakeProfitMoney=0.30;           // v1.06 : encaisser des +0,30 $ pa
 input double BreakEvenMoney=0.15;            // v1.06 : des +0,15 $ le SL passe au prix d'entree + spread : plus de perte possible
 input double SecureAtR=0.3;                  // ou des +0,3 R (le premier atteint)
 input double TakeProfitR=1.0;                // objectif aussi atteint a +1 R (le premier atteint : $ ou R)
-input bool LetProfitsRun=false;              // v1.06 : false = toujours couper a l'objectif ; true = rester si la tendance continue (70 % verrouille)
+input bool LetProfitsRun=true;               // v1.09 : SL dynamique par defaut : tendance qui continue = 70 % du gain verrouille + SL suiveur (false = couper a l'objectif)
 input double LockProfitPercent=70.0;         // part du gain garantie par le SL quand on laisse courir
 input double TrailATR=1.0;                   // tendance qui continue : SL suiveur a 1 ATR M1 (jamais sous le gain verrouille)
 input double GiveBackPercent=40.0;           // fermer si la position rend plus de 40 % de son meilleur gain
@@ -865,7 +865,7 @@ bool TryEntry(ScalpView &v,const bool can_trade)
 
    trade.SetExpertMagicNumber(MagicNumber);
    trade.SetDeviationInPoints(DeviationPoints);
-   string comment="Sera Scalping v1.08";
+   string comment="Sera Scalping v1.09";
    bool sent=dir>0?trade.Buy(volume,v.symbol,0,sl,tp,comment):trade.Sell(volume,v.symbol,0,sl,tp,comment);
    if(!sent){ v.reason="ordre refuse : "+trade.ResultRetcodeDescription(); Print("Sera Scalping: ordre refuse ",v.symbol," ",trade.ResultRetcodeDescription()); return false; }
    GlobalVariableSet(LastKey(v.symbol),(double)TimeCurrent());
@@ -1097,7 +1097,7 @@ void RenderDashboard(const bool can_trade,const string pause)
    bool algo=TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) && MQLInfoInteger(MQL_TRADE_ALLOWED);
    bool demo=AccountInfoInteger(ACCOUNT_TRADE_MODE)==ACCOUNT_TRADE_MODE_DEMO;
    string account=demo?"DEMO":"REEL";
-   PanelText(line++,"SERA EA SCALPING INTELLIGENT v1.08",amber,10);
+   PanelText(line++,"SERA EA SCALPING INTELLIGENT v1.09",amber,10);
    if(can_trade) PanelText(line++,"BOT ACTIF  |  compte "+account+"  |  scalping M1 : cloture + cassure"+(EnterIntraBar?"":" (cassure off)"),green);
    else if(!algo) PanelText(line++,"BOT EN PAUSE  |  activez le bouton Algo Trading de MT5",red);
    else if(pause!="") PanelText(line++,"BOT EN PAUSE  |  "+pause,red);
@@ -1217,7 +1217,7 @@ int OnInit()
    trade.SetAsyncMode(false);
    RefreshSymbols();
    EventSetTimer(MathMax(1,TimerSeconds));
-   Print("Sera EA Scalping Intelligent v1.08 : ",ArraySize(g_views)," symboles (Volatility / Forex / crypto), lot minimum x",LotMultiplier(),
+   Print("Sera EA Scalping Intelligent v1.09 : ",ArraySize(g_views)," symboles (Volatility / Forex / crypto), lot minimum x",LotMultiplier(),
          ", objectif +",DoubleToString(TakeProfitMoney,2)," $ par position, ",MaximumPositionsPerSymbol," position(s) max par symbole");
    if(ArraySize(g_views)==0)
       Print("Sera Scalping: aucun symbole compatible. Ajoutez des symboles a la Market Watch ou renseignez SymbolsList.");

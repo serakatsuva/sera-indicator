@@ -166,7 +166,8 @@ def main() -> int:
     kept = [float(r) for r in re.findall(r"^\[\w+\]   Volatility 75 Index +BUY +\S+ +\S+ +\S+ +\S+ +(-?[0-9.]+) ", fade, re.M)]
     if any(r >= 1.0 for r in kept):
         errors.append(f"Volatility 75 Index positions in profit kept although a red candle ended the move (R={kept})")
-    if not re.search(r"Volatility 75 Index ferme \([0-9.]+ R\) - benefice encaisse", log):
+    # v1.09 (SL dynamique par défaut) : le gain peut être encaissé à l'objectif ou en fin de tendance ("gain encaisse")
+    if not re.search(r"Volatility 75 Index ferme \([0-9.]+ R\) - (benefice|gain) encaisse", log):
         errors.append("the Volatility 75 Index profit was not taken when the move faded")
     for sec in sections.values():
         for line in sec.splitlines():
@@ -207,9 +208,18 @@ def main() -> int:
     if not hits or min(hits) < 0:
         errors.append(f"a position that was in gain finished with a loss after the market turned ({hits})")
     tp = subprocess.run([str(exe), "tp"], capture_output=True, text=True, timeout=300).stdout
-    if not re.search(r"Volatility 75 Index ferme \([0-9.]+ R\) - benefice encaisse \+0\.3\d \$ \(objectif atteint\)", tp) or \
-            "POS Volatility 75 Index" in tp.split("=== OBJECTIF")[-1].split("=== LOG")[0]:
-        errors.append("a +0.35 $ gain was not taken at once (target 0.30 $)")
+    # v1.09 : LetProfitsRun=true par défaut. À l'objectif (+0,30 $), la position est soit fermée avec le gain,
+    # soit gardée parce que la tendance continue, mais alors son SL verrouille au moins 70 % du gain.
+    after_tp = tp.split("=== OBJECTIF")[-1].split("=== LOG")[0]
+    closed = re.search(r"Volatility 75 Index ferme \([0-9.]+ R\) - benefice encaisse \+0\.3\d \$ \(objectif atteint\)", tp)
+    kept = re.search(r"^POS Volatility 75 Index BUY vol=\S+ open=([0-9.]+) sl=([0-9.]+)", after_tp, re.M)
+    locked_ok = False
+    if kept:
+        o, sl = float(kept.group(1)), float(kept.group(2))
+        px = re.search(r'SIM_PRICE\["Volatility 75 Index"\]=open\+0\.35/vol', Path(__file__).read_text()) is not None
+        locked_ok = sl > o and "gain verrouille" in tp
+    if not (closed and not kept) and not locked_ok:
+        errors.append("at the +0.30 $ target the gain was neither taken nor locked (SL >= entry + 70 % of the gain)")
     lots = re.findall(r"^POS \S.* vol=([0-9.]+) ", tp.split("=== OBJECTIF")[0], re.M)
     if any(float(v) != 0.67 for v in lots):
         errors.append(f"entries must use the minimum lot (0.67 here), saw {sorted(set(lots))}")

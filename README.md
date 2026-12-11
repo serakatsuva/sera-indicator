@@ -191,6 +191,10 @@ Testeur de stratégie MT5 sur votre compte Weltrade.
 
 Le bouton **Ouvrir** du tableau des signaux ouvre le graphique du marché et y **dessine la position** : zone rouge entrée → SL, zone verte entrée → TP3, lignes ENTRÉE (avec le sens), SL, TP1, TP2, TP3 et leurs prix. Les objets restent en place quand on change d’unité de temps (M1 à D1). Si le graphique de l’EA est lui-même sur un marché qui a un signal, la position y est dessinée aussi.
 
+### Scalping v1.09 — SL dynamique activé par défaut
+
+- `LetProfitsRun=true` par défaut : objectif atteint et tendance qui continue = 70 % du gain verrouillé et SL suiveur à 1 ATR M1, au lieu de fermer tout de suite. `false` = retour à la fermeture à l'objectif.
+
 ### v2.62 (Deriv) / v2.00 (Weltrade) / Scalping v1.08 — affichage aligné sur tous les écrans
 
 La largeur réelle des caractères est **mesurée par MT5** (`TextGetSize`, police Consolas 9 pt et réglage d’échelle de Windows) au lieu d’être supposée ; les longues lignes sont coupées **entre deux mots** et chaque morceau est placé à sa colonne exacte, proportionnellement à la taille de police. Plus de morceaux qui se chevauchent ni de trous dans les tableaux.
@@ -367,7 +371,7 @@ GitHub Pages ne reçoit aucun identifiant MT5. L’EA s’exécute dans le termi
 
 ## Sera EA Scalping Intelligent — Volatility, Forex et crypto
 
-`mt5/Sera_EA_Scalping_Intelligent_v1.08.mq5` est un EA de **scalping** indépendant des signaux du site : toute l’analyse se fait **dans MT5**, sur les bougies du broker (Deriv, Weltrade ou autre). Installation : un seul graphique (n’importe lequel, M1 conseillé), Algo Trading activé, aucune adresse WebRequest nécessaire.
+`mt5/Sera_EA_Scalping_Intelligent_v1.09.mq5` est un EA de **scalping** indépendant des signaux du site : toute l’analyse se fait **dans MT5**, sur les bougies du broker (Deriv, Weltrade ou autre). Installation : un seul graphique (n’importe lequel, M1 conseillé), Algo Trading activé, aucune adresse WebRequest nécessaire.
 
 - **Marchés** : tous les symboles compatibles de la *Market Watch* (ou la liste `SymbolsList`) — indices **Volatility** (10 à 300, versions 1s, FX Vol / SFX Vol Weltrade), **Forex**, **crypto** (BTC, ETH, LTC, XRP, SOL…). **Boom, Crash, GainX et PainX sont exclus** ; métaux et Jump/Step désactivés par défaut.
 - **Entrée** : la tendance **M15** (prix et EMA50 qui monte/descend), la tendance **M5** (EMA9/EMA21, ADX) et la **bougie M1** cloturée (corps franc au-delà de l’EMA9) doivent aller dans le même sens, avec un score ≥ 70/100 (RSI, cassure de la bougie précédente, pas d’épuisement ni de prix trop étiré). Spread ≤ 25 % de la distance du stop loss.
