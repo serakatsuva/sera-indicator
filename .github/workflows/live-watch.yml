@@ -38,9 +38,10 @@ jobs:
       - name: Live watch (Telegram chaque minute)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '5231695973' }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '5231695973,@SeraAISignalsFX' }}
           GITHUB_TOKEN: ${{ github.token }}
           SERA_LIVE_MINUTES: '345'
+          SERA_TG_CHANNEL: '@SeraAISignalsFX'
         run: node scripts/live-watch.mjs
       - name: Chain next watcher
         if: always() && github.ref == 'refs/heads/main' && vars.SERA_LIVE != 'off'
