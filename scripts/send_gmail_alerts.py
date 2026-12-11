@@ -170,7 +170,12 @@ def send_telegram(token: str, chat_id: str, text: str):
             ok += 1
         except Exception as exc:  # une destination en panne ne bloque pas les autres
             last_error = exc
-            print(f"Sera Telegram: destination {chat[:4]}… FAILED ({exc.__class__.__name__}).")
+            reason = exc.__class__.__name__
+            try:  # Telegram explique le refus (ex. bot pas administrateur du canal)
+                reason = json.loads(exc.read().decode("utf-8")).get("description") or reason
+            except Exception:
+                pass
+            print(f"Sera Telegram: destination {chat[:4]}… FAILED ({reason}).")
     if not ok:
         raise last_error or RuntimeError("Telegram: aucune destination")
 
