@@ -1,50 +1,7 @@
 {
   "version": "Sera Adaptive Evidence v1.1",
-  "updated_at": "2026-12-12T17:06:08.034077Z",
+  "updated_at": "2026-12-12T17:10:45.611659Z",
   "records": [
-    {
-      "key": "R_25:day|1796050800|SELL",
-      "id": "R_25:day",
-      "market": "Volatility 25 Index",
-      "symbol": "R_25",
-      "mode": "day",
-      "direction": "SELL",
-      "opened_epoch": 1796050800,
-      "setup_type": "GENERIC",
-      "regime": "TRENDING",
-      "confidence": 86,
-      "execution_score": 74.0,
-      "active_strategies": [
-        "SMC structure",
-        "Breakout + impulse",
-        "Momentum",
-        "FVG / Order Block",
-        "Volatility control",
-        "Boom/Crash guard",
-        "Family context confirmation",
-        "ADX / DMI trend strength",
-        "MACD momentum alignment",
-        "Donchian breakout",
-        "Trend efficiency ratio",
-        "HH/HL or LH/LL structure"
-      ],
-      "levels": {
-        "entry": 3009.545,
-        "sl": 3060.099,
-        "tp1": 2933.714,
-        "tp2": 2888.2154,
-        "tp3": 2827.5505999999996,
-        "tp4": 2766.8857999999996,
-        "tp5": 2706.2209999999995
-      },
-      "status": "resolved",
-      "created_at": "2026-11-30T15:30:12.225259Z",
-      "max_stage": 0,
-      "last_epoch": 1796108400,
-      "result": "LOSS",
-      "r": -1.0,
-      "resolved_epoch": 1796109300
-    },
     {
       "key": "BOOM200:day|1796052600|BUY",
       "id": "BOOM200:day",
@@ -24250,19 +24207,45 @@
         "tp5": 1621.4499999999998
       },
       "status": "open",
-      "created_at": "2026-12-12T17:06:07.926666Z"
+      "created_at": "2026-12-12T17:06:07.926666Z",
+      "max_stage": 0,
+      "last_epoch": 1797093900
+    },
+    {
+      "key": "JD50:day|1797093900|SELL",
+      "id": "JD50:day",
+      "market": "Jump 50 Index",
+      "symbol": "JD50",
+      "mode": "day",
+      "direction": "SELL",
+      "opened_epoch": 1797093900,
+      "setup_type": "GENERIC",
+      "regime": "TRANSITION",
+      "confidence": 95,
+      "execution_score": 83.0,
+      "active_strategies": [
+        "SMC structure",
+        "FVG / Order Block",
+        "Trend memory",
+        "Volatility control",
+        "Boom/Crash guard",
+        "Family context confirmation",
+        "HH/HL or LH/LL structure"
+      ],
+      "levels": {
+        "entry": 67029.1,
+        "sl": 68713.02,
+        "tp1": 64503.22000000001,
+        "tp2": 62987.69200000001,
+        "tp3": 60966.98800000001,
+        "tp4": 58946.284000000014,
+        "tp5": 56925.580000000016
+      },
+      "status": "open",
+      "created_at": "2026-12-12T17:10:45.531890Z"
     }
   ],
   "profiles": {
-    "Volatility 25 Index|day|GENERIC|TRENDING": {
-      "samples": 2,
-      "decisive_samples": 2,
-      "win_rate": 0.0,
-      "avg_r": -1.0,
-      "losses": 2,
-      "breakeven_or_flat": 0,
-      "wins": 0
-    },
     "Boom 200 Index|day|BREAKOUT_CONTINUATION|TRENDING": {
       "samples": 9,
       "decisive_samples": 9,
@@ -25352,6 +25335,15 @@
       "breakeven_or_flat": 0,
       "wins": 0
     },
+    "Volatility 25 Index|day|GENERIC|TRENDING": {
+      "samples": 1,
+      "decisive_samples": 1,
+      "win_rate": 0.0,
+      "avg_r": -1.0,
+      "losses": 1,
+      "breakeven_or_flat": 0,
+      "wins": 0
+    },
     "Boom 200 Index|day|GENERIC|TRANSITION": {
       "samples": 1,
       "decisive_samples": 1,
@@ -25561,6 +25553,12 @@
     }
   },
   "strategy_profiles": {
+    "Trend following": {
+      "samples": 150,
+      "decisive_samples": 91,
+      "win_rate": 16.5,
+      "avg_r": -0.219
+    },
     "SMC structure": {
       "samples": 150,
       "decisive_samples": 97,
@@ -25579,11 +25577,11 @@
       "win_rate": 19.0,
       "avg_r": -0.2
     },
-    "FVG / Order Block": {
+    "Trend memory": {
       "samples": 150,
-      "decisive_samples": 104,
-      "win_rate": 18.3,
-      "avg_r": -0.235
+      "decisive_samples": 100,
+      "win_rate": 16.0,
+      "avg_r": -0.27
     },
     "Volatility control": {
       "samples": 150,
@@ -25596,12 +25594,6 @@
       "decisive_samples": 96,
       "win_rate": 16.7,
       "avg_r": -0.237
-    },
-    "Family context confirmation": {
-      "samples": 150,
-      "decisive_samples": 102,
-      "win_rate": 17.6,
-      "avg_r": -0.244
     },
     "ADX / DMI trend strength": {
       "samples": 150,
@@ -25621,6 +25613,12 @@
       "win_rate": 13.9,
       "avg_r": -0.255
     },
+    "Bollinger squeeze release": {
+      "samples": 132,
+      "decisive_samples": 88,
+      "win_rate": 13.6,
+      "avg_r": -0.33
+    },
     "Trend efficiency ratio": {
       "samples": 150,
       "decisive_samples": 84,
@@ -25633,23 +25631,17 @@
       "win_rate": 15.3,
       "avg_r": -0.317
     },
-    "Trend following": {
+    "FVG / Order Block": {
       "samples": 150,
-      "decisive_samples": 91,
-      "win_rate": 16.5,
-      "avg_r": -0.219
+      "decisive_samples": 104,
+      "win_rate": 18.3,
+      "avg_r": -0.235
     },
-    "Trend memory": {
+    "Family context confirmation": {
       "samples": 150,
-      "decisive_samples": 100,
-      "win_rate": 16.0,
-      "avg_r": -0.27
-    },
-    "Bollinger squeeze release": {
-      "samples": 132,
-      "decisive_samples": 88,
-      "win_rate": 13.6,
-      "avg_r": -0.33
+      "decisive_samples": 102,
+      "win_rate": 17.6,
+      "avg_r": -0.244
     },
     "Macro D1 alignment": {
       "samples": 6,
@@ -25671,17 +25663,6 @@
     }
   },
   "live_precision": {
-    "Volatility|SELL|day": {
-      "family": "Volatility",
-      "direction": "SELL",
-      "mode": "day",
-      "episodes": 91,
-      "win_pct": 12.1,
-      "loss_pct": 60.4,
-      "avg_r": -0.359,
-      "t": -3.29,
-      "status": "BLOQUÉ"
-    },
     "Boom|BUY|day": {
       "family": "Boom",
       "direction": "BUY",
@@ -25769,6 +25750,17 @@
       "avg_r": -0.617,
       "t": -3.92,
       "status": "APPRENTISSAGE"
+    },
+    "Volatility|SELL|day": {
+      "family": "Volatility",
+      "direction": "SELL",
+      "mode": "day",
+      "episodes": 90,
+      "win_pct": 12.2,
+      "loss_pct": 60.0,
+      "avg_r": -0.352,
+      "t": -3.2,
+      "status": "BLOQUÉ"
     },
     "Step|SELL|day": {
       "family": "Step",
