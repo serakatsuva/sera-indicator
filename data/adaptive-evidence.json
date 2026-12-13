@@ -1,45 +1,7 @@
 {
   "version": "Sera Adaptive Evidence v1.1",
-  "updated_at": "2026-12-13T01:05:01.268205Z",
+  "updated_at": "2026-12-13T01:09:17.322441Z",
   "records": [
-    {
-      "key": "RDBULL:day|1796054400|SELL",
-      "id": "RDBULL:day",
-      "market": "Bull Market Index",
-      "symbol": "RDBULL",
-      "mode": "day",
-      "direction": "SELL",
-      "opened_epoch": 1796054400,
-      "setup_type": "GENERIC",
-      "regime": "TRANSITION",
-      "confidence": 85,
-      "execution_score": 91.0,
-      "active_strategies": [
-        "Momentum",
-        "FVG / Order Block",
-        "Trend memory",
-        "Volatility control",
-        "Boom/Crash guard",
-        "Family context confirmation",
-        "HH/HL or LH/LL structure"
-      ],
-      "levels": {
-        "entry": 1057.41,
-        "sl": 1118.5613,
-        "tp1": 965.6830500000001,
-        "tp2": 910.6468800000001,
-        "tp3": 837.2653200000001,
-        "tp4": 763.8837600000002,
-        "tp5": 690.5022000000001
-      },
-      "status": "resolved",
-      "created_at": "2026-11-30T16:19:48.589905Z",
-      "max_stage": 1,
-      "last_epoch": 1796207400,
-      "result": "BREAKEVEN",
-      "r": 0.0,
-      "resolved_epoch": 1796208300
-    },
     {
       "key": "CRASH200:day|1796054400|SELL",
       "id": "CRASH200:day",
@@ -24248,18 +24210,42 @@
       "created_at": "2026-12-13T00:35:24.624974Z",
       "max_stage": 0,
       "last_epoch": 1797122700
+    },
+    {
+      "key": "CRASH500:day|1797122700|SELL",
+      "id": "CRASH500:day",
+      "market": "Crash 500 Index",
+      "symbol": "CRASH500",
+      "mode": "day",
+      "direction": "SELL",
+      "opened_epoch": 1797122700,
+      "setup_type": "GENERIC",
+      "regime": "TRANSITION",
+      "confidence": 93,
+      "execution_score": 81.0,
+      "active_strategies": [
+        "SMC structure",
+        "Momentum",
+        "Trend memory",
+        "Volatility control",
+        "Boom/Crash guard",
+        "Family context confirmation",
+        "HH/HL or LH/LL structure"
+      ],
+      "levels": {
+        "entry": 2887.988,
+        "sl": 2916.808,
+        "tp1": 2844.758,
+        "tp2": 2818.8199999999993,
+        "tp3": 2784.2359999999994,
+        "tp4": 2749.651999999999,
+        "tp5": 2715.067999999999
+      },
+      "status": "open",
+      "created_at": "2026-12-13T01:09:17.245895Z"
     }
   ],
   "profiles": {
-    "Bull Market Index|day|GENERIC|TRANSITION": {
-      "samples": 6,
-      "decisive_samples": 2,
-      "win_rate": 50.0,
-      "avg_r": 0.083,
-      "losses": 1,
-      "breakeven_or_flat": 4,
-      "wins": 1
-    },
     "Crash 200 Index|day|GENERIC|TRANSITION": {
       "samples": 10,
       "decisive_samples": 10,
@@ -24403,6 +24389,15 @@
       "losses": 1,
       "breakeven_or_flat": 4,
       "wins": 3
+    },
+    "Bull Market Index|day|GENERIC|TRANSITION": {
+      "samples": 5,
+      "decisive_samples": 2,
+      "win_rate": 50.0,
+      "avg_r": 0.1,
+      "losses": 1,
+      "breakeven_or_flat": 3,
+      "wins": 1
     },
     "Crash 900 Index|day|GENERIC|TRANSITION": {
       "samples": 9,
@@ -25567,11 +25562,11 @@
     }
   },
   "strategy_profiles": {
-    "Momentum": {
+    "SMC structure": {
       "samples": 150,
-      "decisive_samples": 95,
-      "win_rate": 17.9,
-      "avg_r": -0.22
+      "decisive_samples": 94,
+      "win_rate": 17.0,
+      "avg_r": -0.238
     },
     "FVG / Order Block": {
       "samples": 150,
@@ -25609,11 +25604,11 @@
       "win_rate": 13.7,
       "avg_r": -0.351
     },
-    "SMC structure": {
+    "Momentum": {
       "samples": 150,
-      "decisive_samples": 94,
-      "win_rate": 17.0,
-      "avg_r": -0.238
+      "decisive_samples": 95,
+      "win_rate": 17.9,
+      "avg_r": -0.22
     },
     "Trend following": {
       "samples": 150,
@@ -25677,17 +25672,6 @@
     }
   },
   "live_precision": {
-    "Bull/Bear|SELL|day": {
-      "family": "Bull/Bear",
-      "direction": "SELL",
-      "mode": "day",
-      "episodes": 21,
-      "win_pct": 9.5,
-      "loss_pct": 66.7,
-      "avg_r": -0.492,
-      "t": -2.85,
-      "status": "BLOQUÉ"
-    },
     "Crash|SELL|day": {
       "family": "Crash",
       "direction": "SELL",
@@ -25720,6 +25704,17 @@
       "avg_r": 0.002,
       "t": 0.01,
       "status": "ACTIF"
+    },
+    "Bull/Bear|SELL|day": {
+      "family": "Bull/Bear",
+      "direction": "SELL",
+      "mode": "day",
+      "episodes": 21,
+      "win_pct": 9.5,
+      "loss_pct": 66.7,
+      "avg_r": -0.492,
+      "t": -2.85,
+      "status": "BLOQUÉ"
     },
     "Boom|BUY|day": {
       "family": "Boom",
