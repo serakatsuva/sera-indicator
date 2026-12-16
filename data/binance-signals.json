@@ -1,17 +1,73 @@
 {
  "schema": "sera-binance-v1",
- "updated_at": "2026-12-15T05:07:24.862Z",
+ "updated_at": "2026-12-16T01:11:29.384Z",
  "rule": "strict",
  "note": "Score moteur non calibré ; aucun avantage démontré (voir README).",
  "markets": [
   {
    "symbol": "BTCUSDT",
    "name": "BTC/USDT",
-   "price": 44738.86,
+   "price": 44509.6,
    "verdict": "ATTENDRE",
    "side": "SELL",
    "score": 0,
    "reason": "Pas de rebond H1 : attendre un RSI H1 entre 45 et 65",
+   "tf": {
+    "h1": -1,
+    "h4": -1,
+    "d1": -1
+   },
+   "detail": {
+    "lines": [
+     "D1 baissier (ADX 44, tendance forte).",
+     "H4 baissier (ADX 43, tendance forte).",
+     "H1 baissier · RSI 37 (momentum baissier).",
+     "Volatilité : ATR H1 = 1.27 % du prix, ATR H4 = 2.38 %.",
+     "Résistance proche 48168.0 (+8.31 %).",
+     "Support proche 43675.0 (-1.79 %).",
+     "Variation 24 h : -2.72 %.",
+     "Volume 24 h = 1.6 × la moyenne des 7 jours précédents (forte activité)."
+    ],
+    "support": 43675,
+    "resistance": 48168
+   }
+  },
+  {
+   "symbol": "ETHUSDT",
+   "name": "ETH/USDT",
+   "price": 1389.28,
+   "verdict": "ATTENDRE",
+   "side": "NEUTRE",
+   "score": 0,
+   "reason": "H1, H4 et D1 ne vont pas dans le même sens",
+   "tf": {
+    "h1": 0,
+    "h4": -1,
+    "d1": -1
+   },
+   "detail": {
+    "lines": [
+     "D1 baissier (ADX 38, tendance forte).",
+     "H4 baissier (ADX 43, tendance forte).",
+     "H1 sans tendance claire · RSI 51 (neutre).",
+     "Volatilité : ATR H1 = 1.21 % du prix, ATR H4 = 2.47 %.",
+     "Résistance proche 1467.20 (+5.59 %).",
+     "Support proche 1351.20 (-2.76 %).",
+     "Variation 24 h : -0.06 %.",
+     "Volume 24 h = 1.2 × la moyenne des 7 jours précédents (activité normale)."
+    ],
+    "support": 1351.2,
+    "resistance": 1467.2
+   }
+  },
+  {
+   "symbol": "BNBUSDT",
+   "name": "BNB/USDT",
+   "price": 430.58,
+   "verdict": "SELL",
+   "side": "SELL",
+   "score": 90,
+   "reason": "H1, H4 et D1 alignés, repli H1 validé",
    "tf": {
     "h1": -1,
     "h4": -1,
@@ -20,162 +76,33 @@
    "detail": {
     "lines": [
      "D1 baissier (ADX 45, tendance forte).",
-     "H4 baissier (ADX 34, tendance forte).",
-     "H1 baissier · RSI 26 (survente).",
-     "Volatilité : ATR H1 = 1.21 % du prix, ATR H4 = 1.80 %.",
-     "Résistance proche 48168.0 (+7.64 %).",
-     "Support proche 42000.0 (-6.15 %).",
-     "Variation 24 h : -5.39 %.",
-     "Volume 24 h = 1.0 × la moyenne des 7 jours précédents (activité normale)."
+     "H4 baissier (ADX 43, tendance forte).",
+     "H1 baissier · RSI 53 (neutre).",
+     "Volatilité : ATR H1 = 1.09 % du prix, ATR H4 = 1.89 %.",
+     "Résistance proche 460.000 (+6.82 %).",
+     "Support proche 417.570 (-3.04 %).",
+     "Variation 24 h : -1.17 %.",
+     "Volume 24 h = 1.6 × la moyenne des 7 jours précédents (forte activité)."
     ],
-    "support": 42000,
-    "resistance": 48168
-   }
-  },
-  {
-   "symbol": "ETHUSDT",
-   "name": "ETH/USDT",
-   "price": 1381.51,
-   "verdict": "ATTENDRE",
-   "side": "SELL",
-   "score": 0,
-   "reason": "Pas de rebond H1 : attendre un RSI H1 entre 45 et 65",
-   "tf": {
-    "h1": -1,
-    "h4": -1,
-    "d1": -1
-   },
-   "detail": {
-    "lines": [
-     "D1 baissier (ADX 41, tendance forte).",
-     "H4 baissier (ADX 34, tendance forte).",
-     "H1 baissier · RSI 22 (survente).",
-     "Volatilité : ATR H1 = 1.33 % du prix, ATR H4 = 2.07 %.",
-     "Résistance proche 1467.20 (+6.32 %).",
-     "Support proche 1300.00 (-5.79 %).",
-     "Variation 24 h : -6.34 %.",
-     "Volume 24 h = 0.9 × la moyenne des 7 jours précédents (activité normale)."
-    ],
-    "support": 1300,
-    "resistance": 1467.2
-   }
-  },
-  {
-   "symbol": "BNBUSDT",
-   "name": "BNB/USDT",
-   "price": 429.83,
-   "verdict": "ATTENDRE",
-   "side": "SELL",
-   "score": 0,
-   "reason": "Pas de rebond H1 : attendre un RSI H1 entre 45 et 65",
-   "tf": {
-    "h1": -1,
-    "h4": -1,
-    "d1": -1
-   },
-   "detail": {
-    "lines": [
-     "D1 baissier (ADX 46, tendance forte).",
-     "H4 baissier (ADX 30, tendance forte).",
-     "H1 baissier · RSI 24 (survente).",
-     "Volatilité : ATR H1 = 1.07 % du prix, ATR H4 = 1.39 %.",
-     "Résistance proche 460.000 (+7.14 %).",
-     "Support proche 403.960 (-5.91 %).",
-     "Variation 24 h : -3.60 %.",
-     "Volume 24 h = 1.0 × la moyenne des 7 jours précédents (activité normale)."
-    ],
-    "support": 403.96,
+    "support": 417.57,
     "resistance": 460
-   }
+   },
+   "entry": 430.65,
+   "sl": 438.8887142857143,
+   "tp1": 422.41128571428567,
+   "tp2": 414.17257142857136,
+   "tp3": 405.93385714285705,
+   "risk": 8.238714285714309,
+   "rr": 2,
+   "atr": 4.693571428571423,
+   "rsi": 52.97065139584819,
+   "adxD1": 45.00848855763964,
+   "adxH4": 43.04499035459325
   },
   {
    "symbol": "SOLUSDT",
    "name": "SOL/USDT",
-   "price": 55.55,
-   "verdict": "ATTENDRE",
-   "side": "SELL",
-   "score": 0,
-   "reason": "Pas de rebond H1 : attendre un RSI H1 entre 45 et 65",
-   "tf": {
-    "h1": -1,
-    "h4": -1,
-    "d1": -1
-   },
-   "detail": {
-    "lines": [
-     "D1 baissier (ADX 26, tendance modérée).",
-     "H4 baissier (ADX 51, tendance forte).",
-     "H1 baissier · RSI 29 (survente).",
-     "Volatilité : ATR H1 = 1.33 % du prix, ATR H4 = 1.91 %.",
-     "Résistance proche 58.3000 (+5.06 %).",
-     "Support proche 53.0200 (-4.45 %).",
-     "Variation 24 h : -4.21 %.",
-     "Volume 24 h = 1.0 × la moyenne des 7 jours précédents (activité normale)."
-    ],
-    "support": 53.02,
-    "resistance": 58.3
-   }
-  },
-  {
-   "symbol": "XRPUSDT",
-   "name": "XRP/USDT",
-   "price": 0.7421,
-   "verdict": "ATTENDRE",
-   "side": "SELL",
-   "score": 0,
-   "reason": "Pas de rebond H1 : attendre un RSI H1 entre 45 et 65",
-   "tf": {
-    "h1": -1,
-    "h4": -1,
-    "d1": -1
-   },
-   "detail": {
-    "lines": [
-     "D1 baissier (ADX 30, tendance forte).",
-     "H4 baissier (ADX 48, tendance forte).",
-     "H1 baissier · RSI 20 (survente).",
-     "Volatilité : ATR H1 = 1.04 % du prix, ATR H4 = 1.61 %.",
-     "Résistance proche 0.788000 (+6.20 %).",
-     "Support proche 0.699600 (-5.71 %).",
-     "Variation 24 h : -5.50 %.",
-     "Volume 24 h = 1.1 × la moyenne des 7 jours précédents (activité normale)."
-    ],
-    "support": 0.6996,
-    "resistance": 0.788
-   }
-  },
-  {
-   "symbol": "ADAUSDT",
-   "name": "ADA/USDT",
-   "price": 0.1181,
-   "verdict": "ATTENDRE",
-   "side": "NEUTRE",
-   "score": 0,
-   "reason": "H1, H4 et D1 ne vont pas dans le même sens",
-   "tf": {
-    "h1": -1,
-    "h4": 0,
-    "d1": -1
-   },
-   "detail": {
-    "lines": [
-     "D1 baissier (ADX 40, tendance forte).",
-     "H4 sans tendance claire (ADX 51, tendance forte).",
-     "H1 baissier · RSI 12 (survente).",
-     "Volatilité : ATR H1 = 1.14 % du prix, ATR H4 = 1.91 %.",
-     "Résistance proche 0.124500 (+5.42 %).",
-     "Support proche 0.112800 (-4.49 %).",
-     "Variation 24 h : -5.67 %.",
-     "Volume 24 h = 1.2 × la moyenne des 7 jours précédents (activité normale)."
-    ],
-    "support": 0.1128,
-    "resistance": 0.1245
-   }
-  },
-  {
-   "symbol": "DOGEUSDT",
-   "name": "DOGE/USDT",
-   "price": 0.04517,
+   "price": 55.11,
    "verdict": "ATTENDRE",
    "side": "SELL",
    "score": 0,
@@ -188,22 +115,22 @@
    "detail": {
     "lines": [
      "D1 baissier (ADX 29, tendance modérée).",
-     "H4 baissier (ADX 43, tendance forte).",
-     "H1 baissier · RSI 20 (survente).",
-     "Volatilité : ATR H1 = 1.30 % du prix, ATR H4 = 1.85 %.",
-     "Résistance proche 0.0485100 (+7.54 %).",
-     "Support proche 0.0430200 (-4.63 %).",
-     "Variation 24 h : -6.31 %.",
-     "Volume 24 h = 1.6 × la moyenne des 7 jours précédents (forte activité)."
+     "H4 baissier (ADX 20, tendance modérée).",
+     "H1 baissier · RSI 42 (momentum baissier).",
+     "Volatilité : ATR H1 = 1.25 % du prix, ATR H4 = 2.26 %.",
+     "Résistance proche 58.3000 (+5.90 %).",
+     "Support proche 54.6200 (-0.78 %).",
+     "Variation 24 h : -1.33 %.",
+     "Volume 24 h = 1.2 × la moyenne des 7 jours précédents (activité normale)."
     ],
-    "support": 0.04302,
-    "resistance": 0.04851
+    "support": 54.62,
+    "resistance": 58.3
    }
   },
   {
-   "symbol": "AVAXUSDT",
-   "name": "AVAX/USDT",
-   "price": 5.516,
+   "symbol": "XRPUSDT",
+   "name": "XRP/USDT",
+   "price": 0.7398,
    "verdict": "ATTENDRE",
    "side": "SELL",
    "score": 0,
@@ -215,107 +142,135 @@
    },
    "detail": {
     "lines": [
-     "D1 baissier (ADX 37, tendance forte).",
+     "D1 baissier (ADX 33, tendance forte).",
      "H4 baissier (ADX 24, tendance modérée).",
-     "H1 baissier · RSI 24 (survente).",
-     "Volatilité : ATR H1 = 1.17 % du prix, ATR H4 = 1.77 %.",
-     "Résistance proche 5.82000 (+5.55 %).",
-     "Support proche 5.00900 (-9.16 %).",
-     "Variation 24 h : -4.22 %.",
-     "Volume 24 h = 0.9 × la moyenne des 7 jours précédents (activité normale)."
+     "H1 baissier · RSI 42 (momentum baissier).",
+     "Volatilité : ATR H1 = 1.09 % du prix, ATR H4 = 1.99 %.",
+     "Résistance proche 0.788000 (+6.70 %).",
+     "Support proche 0.732000 (-0.88 %).",
+     "Variation 24 h : -1.27 %.",
+     "Volume 24 h = 1.3 × la moyenne des 7 jours précédents (activité normale)."
     ],
-    "support": 5.009,
-    "resistance": 5.82
+    "support": 0.732,
+    "resistance": 0.788
    }
   },
   {
-   "symbol": "LINKUSDT",
-   "name": "LINK/USDT",
-   "price": 6.866,
+   "symbol": "ADAUSDT",
+   "name": "ADA/USDT",
+   "price": 0.1203,
    "verdict": "ATTENDRE",
    "side": "NEUTRE",
    "score": 0,
-   "reason": "H1, H4 et D1 ne vont pas dans le même sens",
+   "reason": "Tendance trop faible (ADX)",
    "tf": {
     "h1": -1,
-    "h4": 0,
+    "h4": -1,
     "d1": -1
    },
    "detail": {
     "lines": [
      "D1 baissier (ADX 40, tendance forte).",
-     "H4 sans tendance claire (ADX 46, tendance forte).",
-     "H1 baissier · RSI 23 (survente).",
-     "Volatilité : ATR H1 = 1.37 % du prix, ATR H4 = 1.99 %.",
-     "Résistance proche 7.29700 (+6.39 %).",
-     "Support proche 6.85800 (-0.01 %).",
-     "Variation 24 h : -5.67 %.",
-     "Volume 24 h = 1.5 × la moyenne des 7 jours précédents (activité normale)."
+     "H4 baissier (ADX 15, tendance faible).",
+     "H1 baissier · RSI 51 (neutre).",
+     "Volatilité : ATR H1 = 1.34 % du prix, ATR H4 = 2.18 %.",
+     "Résistance proche 0.124500 (+3.66 %).",
+     "Support proche 0.116400 (-3.08 %).",
+     "Variation 24 h : +1.95 %.",
+     "Volume 24 h = 1.6 × la moyenne des 7 jours précédents (forte activité)."
     ],
-    "support": 6.858,
-    "resistance": 7.297
+    "support": 0.1164,
+    "resistance": 0.1245
    }
   },
   {
-   "symbol": "LTCUSDT",
-   "name": "LTC/USDT",
-   "price": 39.44,
+   "symbol": "DOGEUSDT",
+   "name": "DOGE/USDT",
+   "price": 0.0444,
+   "verdict": "ATTENDRE",
+   "side": "SELL",
+   "score": 0,
+   "reason": "Pas de rebond H1 : attendre un RSI H1 entre 45 et 65",
+   "tf": {
+    "h1": -1,
+    "h4": -1,
+    "d1": -1
+   },
+   "detail": {
+    "lines": [
+     "D1 baissier (ADX 29, tendance modérée).",
+     "H4 baissier (ADX 44, tendance forte).",
+     "H1 baissier · RSI 41 (momentum baissier).",
+     "Volatilité : ATR H1 = 1.34 % du prix, ATR H4 = 2.29 %.",
+     "Résistance proche 0.0485100 (+9.43 %).",
+     "Support proche 0.0430200 (-2.96 %).",
+     "Variation 24 h : -3.04 %.",
+     "Volume 24 h = 2.0 × la moyenne des 7 jours précédents (forte activité)."
+    ],
+    "support": 0.04302,
+    "resistance": 0.04851
+   }
+  },
+  {
+   "symbol": "AVAXUSDT",
+   "name": "AVAX/USDT",
+   "price": 5.521,
    "verdict": "ATTENDRE",
    "side": "NEUTRE",
    "score": 0,
    "reason": "H1, H4 et D1 ne vont pas dans le même sens",
    "tf": {
     "h1": 0,
-    "h4": 1,
-    "d1": -1
-   },
-   "detail": {
-    "lines": [
-     "D1 baissier (ADX 17, tendance faible).",
-     "H4 haussier (ADX 56, tendance forte).",
-     "H1 sans tendance claire · RSI 43 (momentum baissier).",
-     "Volatilité : ATR H1 = 1.53 % du prix, ATR H4 = 2.45 %.",
-     "Résistance proche 40.7000 (+3.12 %).",
-     "Support proche 39.4500 (-0.05 %).",
-     "Variation 24 h : -1.55 %.",
-     "Volume 24 h = 0.8 × la moyenne des 7 jours précédents (activité normale)."
-    ],
-    "support": 39.45,
-    "resistance": 40.7
-   }
-  },
-  {
-   "symbol": "DOTUSDT",
-   "name": "DOT/USDT",
-   "price": 0.546,
-   "verdict": "ATTENDRE",
-   "side": "NEUTRE",
-   "score": 0,
-   "reason": "H1, H4 et D1 ne vont pas dans le même sens",
-   "tf": {
-    "h1": -1,
-    "h4": 0,
+    "h4": -1,
     "d1": -1
    },
    "detail": {
     "lines": [
      "D1 baissier (ADX 37, tendance forte).",
-     "H4 sans tendance claire (ADX 5, tendance faible).",
-     "H1 baissier · RSI 37 (momentum baissier).",
-     "Volatilité : ATR H1 = 1.62 % du prix, ATR H4 = 2.42 %.",
-     "Résistance proche 0.547000 (+0.18 %).",
-     "Support proche 0.545000 (-0.18 %).",
-     "Variation 24 h : -4.38 %.",
+     "H4 baissier (ADX 44, tendance forte).",
+     "H1 sans tendance claire · RSI 49 (neutre).",
+     "Volatilité : ATR H1 = 1.21 % du prix, ATR H4 = 2.20 %.",
+     "Résistance proche 5.82000 (+5.47 %).",
+     "Support proche 5.41700 (-1.83 %).",
+     "Variation 24 h : -0.47 %.",
      "Volume 24 h = 0.9 × la moyenne des 7 jours précédents (activité normale)."
     ],
-    "support": 0.545,
-    "resistance": 0.547
+    "support": 5.417,
+    "resistance": 5.82
    }
   },
   {
-   "symbol": "TRXUSDT",
-   "name": "TRX/USDT",
-   "price": 0.2781,
+   "symbol": "LINKUSDT",
+   "name": "LINK/USDT",
+   "price": 6.953,
+   "verdict": "ATTENDRE",
+   "side": "NEUTRE",
+   "score": 0,
+   "reason": "H1, H4 et D1 ne vont pas dans le même sens",
+   "tf": {
+    "h1": 0,
+    "h4": -1,
+    "d1": -1
+   },
+   "detail": {
+    "lines": [
+     "D1 baissier (ADX 49, tendance forte).",
+     "H4 baissier (ADX 15, tendance faible).",
+     "H1 sans tendance claire · RSI 53 (neutre).",
+     "Volatilité : ATR H1 = 1.34 % du prix, ATR H4 = 2.52 %.",
+     "Résistance proche 7.29700 (+5.05 %).",
+     "Support proche 6.92600 (-0.29 %).",
+     "Variation 24 h : +1.09 %.",
+     "Volume 24 h = 1.4 × la moyenne des 7 jours précédents (activité normale)."
+    ],
+    "support": 6.926,
+    "resistance": 7.297
+   }
+  },
+  {
+   "symbol": "LTCUSDT",
+   "name": "LTC/USDT",
+   "price": 40.6,
    "verdict": "ATTENDRE",
    "side": "NEUTRE",
    "score": 0,
@@ -327,16 +282,83 @@
    },
    "detail": {
     "lines": [
-     "D1 baissier (ADX 34, tendance forte).",
-     "H4 haussier (ADX 49, tendance forte).",
-     "H1 haussier · RSI 49 (neutre).",
-     "Volatilité : ATR H1 = 0.28 % du prix, ATR H4 = 0.46 %.",
-     "Résistance proche 0.285300 (+2.48 %).",
-     "Support proche 0.267500 (-3.92 %).",
-     "Variation 24 h : +0.25 %.",
+     "D1 baissier (ADX 18, tendance faible).",
+     "H4 haussier (ADX 52, tendance forte).",
+     "H1 haussier · RSI 73 (surachat).",
+     "Volatilité : ATR H1 = 1.66 % du prix, ATR H4 = 2.61 %.",
+     "Résistance proche 40.7000 (+0.05 %).",
+     "Support proche 39.9300 (-1.84 %).",
+     "Variation 24 h : +2.16 %.",
      "Volume 24 h = 1.0 × la moyenne des 7 jours précédents (activité normale)."
     ],
-    "support": 0.2675,
+    "support": 39.93,
+    "resistance": 40.7
+   }
+  },
+  {
+   "symbol": "DOTUSDT",
+   "name": "DOT/USDT",
+   "price": 0.538,
+   "verdict": "SELL",
+   "side": "SELL",
+   "score": 88,
+   "reason": "H1, H4 et D1 alignés, repli H1 validé",
+   "tf": {
+    "h1": -1,
+    "h4": -1,
+    "d1": -1
+   },
+   "detail": {
+    "lines": [
+     "D1 baissier (ADX 37, tendance forte).",
+     "H4 baissier (ADX 23, tendance modérée).",
+     "H1 baissier · RSI 50 (neutre).",
+     "Volatilité : ATR H1 = 1.69 % du prix, ATR H4 = 2.81 %.",
+     "Résistance proche 0.538000 (+0.19 %).",
+     "Support proche 0.525000 (-2.23 %).",
+     "Variation 24 h : -0.37 %.",
+     "Volume 24 h = 1.1 × la moyenne des 7 jours précédents (activité normale)."
+    ],
+    "support": 0.525,
+    "resistance": 0.538
+   },
+   "entry": 0.537,
+   "sl": 0.5524214285714286,
+   "tp1": 0.5215785714285714,
+   "tp2": 0.5061571428571429,
+   "tp3": 0.4907357142857143,
+   "risk": 0.015421428571428586,
+   "rr": 2,
+   "atr": 0.009071428571428572,
+   "rsi": 50,
+   "adxD1": 37.424361164998665,
+   "adxH4": 23.14244291409943
+  },
+  {
+   "symbol": "TRXUSDT",
+   "name": "TRX/USDT",
+   "price": 0.2796,
+   "verdict": "ATTENDRE",
+   "side": "NEUTRE",
+   "score": 0,
+   "reason": "H1, H4 et D1 ne vont pas dans le même sens",
+   "tf": {
+    "h1": 1,
+    "h4": 1,
+    "d1": -1
+   },
+   "detail": {
+    "lines": [
+     "D1 baissier (ADX 36, tendance forte).",
+     "H4 haussier (ADX 60, tendance forte).",
+     "H1 haussier · RSI 64 (momentum haussier).",
+     "Volatilité : ATR H1 = 0.35 % du prix, ATR H4 = 0.51 %.",
+     "Résistance proche 0.285300 (+2.00 %).",
+     "Support proche 0.276500 (-1.14 %).",
+     "Variation 24 h : +0.43 %.",
+     "Volume 24 h = 1.3 × la moyenne des 7 jours précédents (activité normale)."
+    ],
+    "support": 0.2765,
     "resistance": 0.2853
    }
   }
