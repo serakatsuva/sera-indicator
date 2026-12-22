@@ -3,7 +3,7 @@
   "status": "autonomous_analyzed",
   "source_broker": "Multi-source",
   "source": "Deriv WebSocket M15/H1/H4/D1 · Yahoo Finance Forex H1 agrégé H4/D1 (indicatif)",
-  "updated_at": "2026-12-22T07:51:53.148Z",
+  "updated_at": "2026-12-22T07:59:29.267Z",
   "engine_version": "Sera Autonomous Engine v4.1 · High Conviction Swing",
   "model": "Sera Autonomous Engine v4.1 · High Conviction Swing · modèles ouverts + OSS Ensemble + Adaptive Evidence",
   "discovered_markets": 52,
@@ -12,8 +12,8 @@
   "available_forex_markets": 27,
   "markets_count": 131,
   "analysis_interval_minutes": 5,
-  "trend_changes": 35,
-  "trend_flips": 2,
+  "trend_changes": 0,
+  "trend_flips": 0,
   "family_context_groups": 18,
   "confirmed_signals": 1,
   "deriv_forex_symbols": {
@@ -79,8 +79,8 @@
         "atr": 0.382624391875217,
         "swingHigh": 897.871,
         "swingLow": 896.178,
-        "adx": 22.11966486288804,
-        "plusDI": 25.137157996092323,
+        "adx": 22.119695536933563,
+        "plusDI": 25.137161198608695,
         "minusDI": 12.768851160386445,
         "dmiAligned": true,
         "macd": 0.08532395149200056,
@@ -289,18 +289,18 @@
         ]
       },
       "trend_memory": {
-        "previous_bias": "NEUTRE",
+        "previous_bias": "BUY",
         "current_bias": "BUY",
         "previous_final": "ATTENDRE",
-        "persistence": false,
+        "persistence": true,
         "flip": false,
         "bias_cycles": 1,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 50,
-        "previous_score": 32,
+        "previous_score": 57,
         "previous_execution_state": "WAIT_CONFIRMATION",
-        "candidate_score": 74,
+        "candidate_score": 78,
         "confirmation_progress": "1/1",
         "confirmation_cycles_required": 1
       },
@@ -320,20 +320,20 @@
       },
       "decision_engine": {
         "verdict": "ATTENDRE",
-        "confidence": 57,
-        "score": 57,
-        "consensus": 53,
+        "confidence": 71,
+        "score": 71,
+        "consensus": 68,
         "setup_type": "GENERIC",
-        "condition_pass_percent": 50,
-        "conditions_passed": 4,
+        "condition_pass_percent": 63,
+        "conditions_passed": 5,
         "conditions_total": 8,
         "minimum_conditions_percent": 80,
         "condition_gate": false,
         "side": "BUY",
         "aligned": true,
         "macro_aligned": true,
-        "setup_detected": false,
-        "detected_side": "NEUTRE",
+        "setup_detected": true,
+        "detected_side": "BUY",
         "minimum_score": 76,
         "minimum_consensus_percent": 66,
         "quality_gate": true,
@@ -346,6 +346,7 @@
         "macro_exhaustion": false,
         "active_strategies": [
           "SMC structure",
+          "Trend memory",
           "Volatility control",
           "Boom/Crash guard",
           "HH/HL or LH/LL structure"
@@ -353,7 +354,6 @@
         "missing_strategies": [
           "Momentum",
           "FVG / Order Block",
-          "Trend memory",
           "Family context confirmation"
         ],
         "strategies": [
@@ -432,7 +432,7 @@
             "name": "Trend memory",
             "weight": 12,
             "applicable": true,
-            "support": false
+            "support": true
           },
           {
             "id": "volatility",
@@ -517,8 +517,8 @@
         "confirmation_gate": true,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
-        "summary": "ATTENDRE autonome · GENERIC: 4/8 conditions (50%), consensus 53%, score 57/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
+        "candle_age_minutes": 14,
+        "summary": "ATTENDRE autonome · GENERIC: 5/8 conditions (63%), consensus 68%, score 71/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
         "risk_reward": 3.6,
@@ -526,17 +526,37 @@
         "specific_guard": true,
         "source": "Deriv public WebSocket"
       },
-      "projected_levels": null,
-      "setup_entry_plan": null,
+      "projected_levels": {
+        "entry": 897.814,
+        "sl": 896.178,
+        "tp1": 900.2679999999999,
+        "tp2": 901.7403999999999,
+        "tp3": 903.7035999999998,
+        "tp4": 905.6667999999999,
+        "tp5": 907.6299999999998
+      },
+      "setup_entry_plan": {
+        "side": "BUY",
+        "status": "WAIT_RETRACE",
+        "suggested_entry": 897.231,
+        "reference_entry": 897.814,
+        "zone_min": 897.162,
+        "zone_max": 897.277,
+        "live_reference_price": 897.814,
+        "atr": 0.383,
+        "extension_atr": 1.52,
+        "max_extension_atr": 1.05,
+        "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
+      },
       "trend_change": {
-        "state": "FLIP",
+        "state": "STABLE",
         "current_side": "BUY",
-        "previous_side": "SELL",
+        "previous_side": "BUY",
         "quality": 88,
-        "previous_quality": 31,
-        "quality_delta": 57,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.145Z"
+        "previous_quality": 88,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.264Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -611,11 +631,41 @@
         "summary": "APA · 3 positions anticipées : BUY BREAK RETEST (qualité 81/95, aligné H1/H4/D1)."
       },
       "swing_distance": null,
-      "projected_swing_distance": null,
-      "setup_detected": 0,
-      "setup_direction": "NEUTRE",
+      "projected_swing_distance": {
+        "unit": "Deriv synthetic normalized point",
+        "pip_size": 0.001,
+        "direction": "BUY",
+        "tp1": {
+          "price_distance": 2.454,
+          "pips_points": 2454
+        },
+        "tp2": {
+          "price_distance": 3.926,
+          "pips_points": 3926
+        },
+        "tp3": {
+          "price_distance": 5.89,
+          "pips_points": 5890
+        },
+        "tp4": {
+          "price_distance": 7.853,
+          "pips_points": 7853
+        },
+        "tp5": {
+          "price_distance": 9.816,
+          "pips_points": 9816
+        },
+        "sl": {
+          "price_distance": 1.636,
+          "pips_points": 1636
+        },
+        "estimated_swing_price_distance": 9.816,
+        "estimated_swing_pips_points": 9816
+      },
+      "setup_detected": 1,
+      "setup_direction": "BUY",
       "final_verdict": "ATTENDRE",
-      "final_confidence": 57,
+      "final_confidence": 71,
       "timing": {
         "bias": "BUY",
         "side": "BUY",
@@ -624,8 +674,8 @@
         "swing_days_min": null,
         "swing_days_max": null,
         "swing_days_label": null,
-        "duration_min_hours": 6,
-        "duration_max_hours": 24,
+        "duration_min_hours": 3,
+        "duration_max_hours": 12,
         "tp1_hours": null,
         "tp2_hours": null,
         "tp3_hours": null,
@@ -639,7 +689,7 @@
       "execution": {
         "state": "WAIT_CONFIRMATION",
         "ready": false,
-        "score": 52,
+        "score": 66,
         "phase": "EXHAUSTION_RISK",
         "extension_atr": 1.52,
         "max_extension_atr": 1.1,
@@ -662,14 +712,15 @@
       },
       "execution_state": "WAIT_CONFIRMATION",
       "execution_ready": 0,
-      "execution_score": 52,
+      "execution_score": 66,
       "confirmation_source": "none",
       "score_type": "setup_readiness",
       "ai_verdict": "INDISPONIBLE",
       "ai_confidence": 0,
-      "ai_summary": "ATTENDRE autonome · GENERIC: 4/8 conditions (50%), consensus 53%, score 57/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles. Exécution: WAIT_CONFIRMATION. Biais intéressant mais maturité/structure d’entrée insuffisante pour une exécution immédiate.",
+      "ai_summary": "ATTENDRE autonome · GENERIC: 5/8 conditions (63%), consensus 68%, score 71/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles. Exécution: WAIT_CONFIRMATION. Biais intéressant mais maturité/structure d’entrée insuffisante pour une exécution immédiate.",
       "ai_confirmations": [
         "Stratégie locale: SMC structure",
+        "Stratégie locale: Trend memory",
         "Stratégie locale: Volatility control",
         "Stratégie locale: Boom/Crash guard",
         "Stratégie locale: HH/HL or LH/LL structure"
@@ -677,7 +728,6 @@
       "ai_contradictions": [
         "À renforcer: Momentum",
         "À renforcer: FVG / Order Block",
-        "À renforcer: Trend memory",
         "À renforcer: Family context confirmation"
       ],
       "ai_risk": "Moteur autonome; modèles ouverts évalués séparément.",
@@ -746,7 +796,7 @@
         "execution_adjustment": 0,
         "gate": "NEUTRAL",
         "strategy_adjustment": -1,
-        "strategy_samples_used": 4,
+        "strategy_samples_used": 5,
         "strategy_reliability": [
           {
             "name": "Volatility control",
@@ -759,6 +809,12 @@
             "samples": 150,
             "win_rate": 28.3,
             "avg_r": -0.027
+          },
+          {
+            "name": "Trend memory",
+            "samples": 150,
+            "win_rate": 26.4,
+            "avg_r": -0.068
           },
           {
             "name": "HH/HL or LH/LL structure",
@@ -1334,7 +1390,7 @@
         "confirmation_gate": false,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/10 conditions (50%), consensus 43%, score 29/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -1353,7 +1409,7 @@
         "previous_quality": 74,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -1830,8 +1886,8 @@
         "flip": false,
         "bias_cycles": 16,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 60,
+        "new_candle": false,
+        "previous_conditions": 56,
         "previous_score": 67,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 72,
@@ -2059,7 +2115,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · PULLBACK_CONTINUATION: 9/16 conditions (56%), consensus 58%, score 67/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -2091,14 +2147,14 @@
         "reason": "Setup dans une zone exploitable: surveiller le prix live dans la zone proposée."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 71,
-        "previous_quality": 64,
-        "quality_delta": 7,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "previous_quality": 71,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -2929,7 +2985,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/10 conditions (50%), consensus 44%, score 43/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -2948,7 +3004,7 @@
         "previous_quality": 27,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -3395,9 +3451,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 63,
-        "previous_score": 41,
+        "new_candle": false,
+        "previous_conditions": 38,
+        "previous_score": 23,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 35,
         "confirmation_progress": "1/1",
@@ -3616,7 +3672,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 3/8 conditions (38%), consensus 33%, score 23/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -3628,14 +3684,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 39,
-        "previous_quality": 51,
-        "quality_delta": -12,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "previous_quality": 39,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -4345,7 +4401,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/17 conditions (24%), consensus 21%, score 23/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -4364,7 +4420,7 @@
         "previous_quality": 56,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -4739,9 +4795,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 73,
-        "previous_score": 88,
+        "new_candle": false,
+        "previous_conditions": 60,
+        "previous_score": 76,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -4967,7 +5023,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 9/15 conditions (60%), consensus 60%, score 76/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -4999,14 +5055,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 81,
-        "previous_quality": 100,
-        "quality_delta": -19,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "previous_quality": 81,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -5750,7 +5806,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 13/17 conditions (76%), consensus 79%, score 75/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -5769,7 +5825,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -6195,9 +6251,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 38,
-        "previous_score": 22,
+        "previous_score": 21,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 42,
         "confirmation_progress": "1/1",
@@ -6416,7 +6472,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 3/8 conditions (38%), consensus 33%, score 21/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -6428,14 +6484,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 42,
-        "previous_quality": 49,
-        "quality_delta": -7,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "previous_quality": 42,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -7217,7 +7273,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/17 conditions (24%), consensus 20%, score 18/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -7236,7 +7292,7 @@
         "previous_quality": 79,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -7612,9 +7668,9 @@
         "flip": false,
         "bias_cycles": 11,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 53,
-        "previous_score": 72,
+        "new_candle": false,
+        "previous_conditions": 60,
+        "previous_score": 77,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -7840,7 +7896,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 9/15 conditions (60%), consensus 60%, score 77/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -7872,14 +7928,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 86,
-        "previous_quality": 77,
-        "quality_delta": 9,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "previous_quality": 86,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -8641,7 +8697,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 14/17 conditions (82%), consensus 80%, score 91/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -8680,7 +8736,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -9129,9 +9185,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 63,
-        "previous_score": 77,
+        "new_candle": false,
+        "previous_conditions": 67,
+        "previous_score": 84,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -9357,7 +9413,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 10/15 conditions (67%), consensus 73%, score 84/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -9389,14 +9445,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 88,
-        "previous_quality": 82,
-        "quality_delta": 6,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "previous_quality": 88,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -10183,7 +10239,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 8/17 conditions (47%), consensus 41%, score 62/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -10202,7 +10258,7 @@
         "previous_quality": 81,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -10632,9 +10688,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 27,
-        "previous_score": 41,
+        "previous_score": 39,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 67,
         "confirmation_progress": "1/1",
@@ -10860,7 +10916,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 4/15 conditions (27%), consensus 30%, score 39/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -10872,14 +10928,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 49,
-        "previous_quality": 59,
-        "quality_delta": -10,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "previous_quality": 49,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.265Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -11632,7 +11688,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 7/17 conditions (41%), consensus 48%, score 58/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -11651,7 +11707,7 @@
         "previous_quality": 60,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.146Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -12059,9 +12115,9 @@
         "flip": false,
         "bias_cycles": 9,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 47,
-        "previous_score": 64,
+        "new_candle": false,
+        "previous_conditions": 80,
+        "previous_score": 94,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -12287,7 +12343,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "BUY haute conviction · BREAKOUT_CONTINUATION: H1/H4/D1 alignés, confirmation 1/1, score 94/100, 80% des conditions et consensus 85%."
       },
       "risk": {
@@ -12319,14 +12375,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 96,
-        "previous_quality": 69,
-        "quality_delta": 27,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 96,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -13131,7 +13187,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 11/17 conditions (65%), consensus 72%, score 81/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -13150,7 +13206,7 @@
         "previous_quality": 85,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -13596,9 +13652,9 @@
         "flip": false,
         "bias_cycles": 4,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 50,
-        "previous_score": 51,
+        "new_candle": false,
+        "previous_conditions": 38,
+        "previous_score": 42,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 56,
         "confirmation_progress": "1/1",
@@ -13817,7 +13873,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 3/8 conditions (38%), consensus 36%, score 42/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -13833,10 +13889,10 @@
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 39,
-        "previous_quality": 42,
-        "quality_delta": -3,
+        "previous_quality": 39,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -14633,7 +14689,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/17 conditions (35%), consensus 31%, score 25/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -14652,7 +14708,7 @@
         "previous_quality": 59,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -15059,9 +15115,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 80,
-        "previous_score": 91,
+        "new_candle": false,
+        "previous_conditions": 53,
+        "previous_score": 67,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 85,
         "confirmation_progress": "1/1",
@@ -15287,7 +15343,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 8/15 conditions (53%), consensus 55%, score 67/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -15319,14 +15375,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 84,
-        "previous_quality": 100,
-        "quality_delta": -16,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 84,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -16056,7 +16112,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/17 conditions (29%), consensus 30%, score 46/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -16075,7 +16131,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -16467,7 +16523,7 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 60,
         "previous_score": 70,
         "previous_execution_state": "WAIT_CONFIRMATION",
@@ -16695,7 +16751,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 9/15 conditions (60%), consensus 57%, score 70/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -16734,7 +16790,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -17479,7 +17535,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/10 conditions (60%), consensus 60%, score 65/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -17498,7 +17554,7 @@
         "previous_quality": 93,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -17922,9 +17978,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 50,
-        "previous_score": 36,
+        "previous_score": 33,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 40,
         "confirmation_progress": "1/1",
@@ -18143,7 +18199,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 4/8 conditions (50%), consensus 40%, score 33/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -18155,14 +18211,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 45,
-        "previous_quality": 67,
-        "quality_delta": -22,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 45,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -18902,7 +18958,7 @@
         "confirmation_gate": false,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/10 conditions (60%), consensus 58%, score 31/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -18921,7 +18977,7 @@
         "previous_quality": 65,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -19343,9 +19399,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 60,
-        "previous_score": 77,
+        "new_candle": false,
+        "previous_conditions": 67,
+        "previous_score": 82,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -19571,7 +19627,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 10/15 conditions (67%), consensus 65%, score 82/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -19607,10 +19663,10 @@
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 84,
-        "previous_quality": 79,
-        "quality_delta": 5,
+        "previous_quality": 84,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -20363,7 +20419,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 9/17 conditions (53%), consensus 54%, score 73/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -20382,7 +20438,7 @@
         "previous_quality": 90,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -20796,9 +20852,9 @@
         "flip": false,
         "bias_cycles": 4,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 56,
-        "previous_score": 60,
+        "previous_score": 63,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 70,
         "confirmation_progress": "1/1",
@@ -21018,7 +21074,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 5/9 conditions (56%), consensus 49%, score 63/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -21050,14 +21106,14 @@
         "reason": "Setup dans une zone exploitable: surveiller le prix live dans la zone proposée."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 52,
-        "previous_quality": 37,
-        "quality_delta": 15,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 52,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -21803,7 +21859,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/10 conditions (50%), consensus 40%, score 36/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -21822,7 +21878,7 @@
         "previous_quality": 61,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -22228,9 +22284,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 53,
-        "previous_score": 43,
+        "new_candle": false,
+        "previous_conditions": 60,
+        "previous_score": 49,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 62,
         "confirmation_progress": "1/1",
@@ -22456,7 +22512,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 9/15 conditions (60%), consensus 56%, score 49/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -22468,14 +22524,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 77,
-        "previous_quality": 70,
-        "quality_delta": 7,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 77,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -23256,7 +23312,7 @@
         "confirmation_gate": false,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/17 conditions (24%), consensus 21%, score 3/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -23275,7 +23331,7 @@
         "previous_quality": 65,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -23650,9 +23706,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 93,
-        "previous_score": 97,
+        "new_candle": false,
+        "previous_conditions": 73,
+        "previous_score": 92,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -23878,7 +23934,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 11/15 conditions (73%), consensus 74%, score 92/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -23917,7 +23973,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -24661,7 +24717,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 12/17 conditions (71%), consensus 62%, score 63/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -24680,7 +24736,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -25087,9 +25143,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 47,
-        "previous_score": 62,
+        "new_candle": false,
+        "previous_conditions": 67,
+        "previous_score": 83,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 90,
         "confirmation_progress": "1/1",
@@ -25315,7 +25371,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 10/15 conditions (67%), consensus 71%, score 83/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -25347,14 +25403,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 79,
-        "previous_quality": 56,
-        "quality_delta": 23,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 79,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -26175,7 +26231,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 7/17 conditions (41%), consensus 39%, score 60/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -26194,7 +26250,7 @@
         "previous_quality": 65,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -26621,9 +26677,9 @@
         "flip": false,
         "bias_cycles": 4,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 63,
-        "previous_score": 68,
+        "new_candle": false,
+        "previous_conditions": 75,
+        "previous_score": 86,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 79,
         "confirmation_progress": "1/1",
@@ -26842,7 +26898,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 6/8 conditions (75%), consensus 77%, score 86/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -26874,14 +26930,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 74,
-        "previous_quality": 46,
-        "quality_delta": 28,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 74,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -27651,7 +27707,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/17 conditions (29%), consensus 24%, score 46/100, confirmation 1/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -27670,7 +27726,7 @@
         "previous_quality": 60,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -28051,9 +28107,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 53,
-        "previous_score": 60,
+        "new_candle": false,
+        "previous_conditions": 67,
+        "previous_score": 76,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 85,
         "confirmation_progress": "1/1",
@@ -28279,7 +28335,7 @@
         "confirmation_gate": true,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 10/15 conditions (67%), consensus 75%, score 76/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -28311,14 +28367,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 100,
-        "previous_quality": 82,
-        "quality_delta": 18,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 100,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -29069,7 +29125,7 @@
         "confirmation_gate": false,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 9/17 conditions (53%), consensus 51%, score 55/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -29088,7 +29144,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -29517,9 +29573,9 @@
         "flip": false,
         "bias_cycles": 4,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 50,
-        "previous_score": 41,
+        "previous_score": 40,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 34,
         "confirmation_progress": "1/1",
@@ -29738,7 +29794,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 4/8 conditions (50%), consensus 45%, score 40/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -29750,14 +29806,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 8,
-        "previous_quality": 14,
-        "quality_delta": -6,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 8,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -30502,7 +30558,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/10 conditions (60%), consensus 56%, score 69/100, confirmation 1/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -30521,7 +30577,7 @@
         "previous_quality": 41,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -30924,9 +30980,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 53,
-        "previous_score": 74,
+        "new_candle": false,
+        "previous_conditions": 50,
+        "previous_score": 72,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 97,
         "confirmation_progress": "1/1",
@@ -31153,7 +31209,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 8/16 conditions (50%), consensus 53%, score 72/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -31192,7 +31248,7 @@
         "previous_quality": 69,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -31882,7 +31938,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 11/17 conditions (65%), consensus 65%, score 70/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -31901,7 +31957,7 @@
         "previous_quality": 98,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -32293,9 +32349,9 @@
         "flip": false,
         "bias_cycles": 4,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 88,
-        "previous_score": 89,
+        "new_candle": false,
+        "previous_conditions": 75,
+        "previous_score": 78,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 74,
         "confirmation_progress": "1/1",
@@ -32514,7 +32570,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 6/8 conditions (75%), consensus 68%, score 78/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -32546,14 +32602,14 @@
         "reason": "Setup dans une zone exploitable: surveiller le prix live dans la zone proposée."
       },
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 51,
-        "previous_quality": 64,
-        "quality_delta": -13,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 51,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -33320,7 +33376,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/17 conditions (35%), consensus 32%, score 37/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -33339,7 +33395,7 @@
         "previous_quality": 76,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -33604,9 +33660,9 @@
         "atr": 0.28608809514500555,
         "swingHigh": 1033.058,
         "swingLow": 1031.573,
-        "adx": 30.230229301195493,
+        "adx": 30.23106361271058,
         "plusDI": 25.642805223920856,
-        "minusDI": 34.72527461171308,
+        "minusDI": 34.7255144686321,
         "dmiAligned": true,
         "macd": -0.24623004443537866,
         "macdSignal": -0.282452656237398,
@@ -33748,9 +33804,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 40,
-        "previous_score": 62,
+        "new_candle": false,
+        "previous_conditions": 69,
+        "previous_score": 90,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -33977,7 +34033,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · PULLBACK_CONTINUATION: 11/16 conditions (69%), consensus 71%, score 90/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -34009,14 +34065,14 @@
         "reason": "Setup dans une zone exploitable: surveiller le prix live dans la zone proposée."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 95,
-        "previous_quality": 54,
-        "quality_delta": 41,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 95,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -34379,8 +34435,8 @@
         "atr": 1.4715819017052456,
         "swingHigh": 1038.963,
         "swingLow": 1031.823,
-        "adx": 23.539474141655038,
-        "plusDI": 16.15805156519234,
+        "adx": 23.539438428401827,
+        "plusDI": 16.15805318323141,
         "minusDI": 29.3386333990426,
         "dmiAligned": true,
         "macd": -1.3063514540071992,
@@ -34771,7 +34827,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 13/17 conditions (76%), consensus 83%, score 97/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -34810,7 +34866,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -35110,9 +35166,9 @@
         "atr": 0.2783022601935934,
         "swingHigh": 997.143,
         "swingLow": 995.773,
-        "adx": 32.93282815756525,
+        "adx": 32.93331177102085,
         "plusDI": 13.958068882942857,
-        "minusDI": 33.3266147465084,
+        "minusDI": 33.326667582336974,
         "dmiAligned": true,
         "macd": -0.31738431735675476,
         "macdSignal": -0.24036479856520515,
@@ -35254,9 +35310,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 67,
-        "previous_score": 84,
+        "previous_score": 83,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -35482,7 +35538,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 10/15 conditions (67%), consensus 64%, score 83/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -35518,10 +35574,10 @@
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 89,
-        "previous_quality": 86,
-        "quality_delta": 3,
+        "previous_quality": 89,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -35875,9 +35931,9 @@
         "atr": 1.594381662736088,
         "swingHigh": 1002.692,
         "swingLow": 996.494,
-        "adx": 47.76428104300829,
+        "adx": 47.76428324460887,
         "plusDI": 8.669575217331317,
-        "minusDI": 27.239101078306494,
+        "minusDI": 27.239101238315474,
         "dmiAligned": true,
         "macd": -1.4990494017132505,
         "macdSignal": -1.4154486849723522,
@@ -36252,7 +36308,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 14/17 conditions (82%), consensus 83%, score 81/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -36271,7 +36327,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -36531,9 +36587,9 @@
         "atr": 1716.5608628535429,
         "swingHigh": 872256.402,
         "swingLow": 862929.103,
-        "adx": 23.106357453384994,
-        "plusDI": 14.811817290652963,
-        "minusDI": 30.875693813450457,
+        "adx": 23.123195530924534,
+        "plusDI": 14.8113357925771,
+        "minusDI": 30.876389319632633,
         "dmiAligned": true,
         "macd": -1166.4675320729148,
         "macdSignal": -1048.1362470039287,
@@ -36691,9 +36747,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 53,
-        "previous_score": 74,
+        "new_candle": false,
+        "previous_conditions": 60,
+        "previous_score": 79,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -36919,7 +36975,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 9/15 conditions (60%), consensus 59%, score 79/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -36951,14 +37007,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 83,
-        "previous_quality": 75,
-        "quality_delta": 8,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 83,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -37329,9 +37385,9 @@
         "atr": 6288.777752110012,
         "swingHigh": 894482.658,
         "swingLow": 868148.014,
-        "adx": 14.260596824714678,
+        "adx": 14.260561214792414,
         "plusDI": 15.284782378509503,
-        "minusDI": 26.05152381602341,
+        "minusDI": 26.051541070916546,
         "dmiAligned": true,
         "macd": -4034.26995514438,
         "macdSignal": -3026.9249095618343,
@@ -37724,7 +37780,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 13/17 conditions (76%), consensus 76%, score 88/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -37743,7 +37799,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -38193,9 +38249,9 @@
         "flip": false,
         "bias_cycles": 10,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 47,
-        "previous_score": 56,
+        "previous_score": 57,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 85,
         "confirmation_progress": "1/1",
@@ -38421,7 +38477,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 7/15 conditions (47%), consensus 42%, score 57/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -38437,10 +38493,10 @@
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 79,
-        "previous_quality": 74,
-        "quality_delta": 5,
+        "previous_quality": 79,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -39169,7 +39225,7 @@
         "confirmation_gate": false,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 3/10 conditions (30%), consensus 26%, score 14/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -39188,7 +39244,7 @@
         "previous_quality": 56,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -39648,9 +39704,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 63,
-        "previous_score": 42,
+        "new_candle": false,
+        "previous_conditions": 38,
+        "previous_score": 18,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 23,
         "confirmation_progress": "1/1",
@@ -39869,7 +39925,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 3/8 conditions (38%), consensus 33%, score 18/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -39881,14 +39937,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 47,
-        "previous_quality": 66,
-        "quality_delta": -19,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 47,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -40649,7 +40705,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/10 conditions (60%), consensus 51%, score 46/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -40668,7 +40724,7 @@
         "previous_quality": 9,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -41148,9 +41204,9 @@
         "flip": false,
         "bias_cycles": 16,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 63,
-        "previous_score": 62,
+        "previous_score": 61,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 53,
         "confirmation_progress": "1/1",
@@ -41369,7 +41425,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 5/8 conditions (63%), consensus 59%, score 61/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -41401,14 +41457,14 @@
         "reason": "Setup dans une zone exploitable: surveiller le prix live dans la zone proposée."
       },
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 33,
-        "previous_quality": 39,
-        "quality_delta": -6,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 33,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -42192,7 +42248,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/10 conditions (50%), consensus 40%, score 31/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -42211,7 +42267,7 @@
         "previous_quality": 46,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -42672,9 +42728,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 40,
-        "previous_score": 24,
+        "previous_score": 23,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 45,
         "confirmation_progress": "1/1",
@@ -42900,7 +42956,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 6/15 conditions (40%), consensus 34%, score 23/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -42916,10 +42972,10 @@
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 69,
-        "previous_quality": 73,
-        "quality_delta": -4,
+        "previous_quality": 69,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -43713,7 +43769,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/17 conditions (35%), consensus 30%, score 38/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -43732,7 +43788,7 @@
         "previous_quality": 23,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -44176,9 +44232,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 50,
-        "previous_score": 33,
+        "new_candle": false,
+        "previous_conditions": 67,
+        "previous_score": 44,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 47,
         "confirmation_progress": "1/1",
@@ -44398,7 +44454,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 6/9 conditions (67%), consensus 60%, score 44/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -44410,14 +44466,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 60,
-        "previous_quality": 66,
-        "quality_delta": -6,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 60,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -45193,7 +45249,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 8/17 conditions (47%), consensus 50%, score 66/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -45212,7 +45268,7 @@
         "previous_quality": 49,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -45639,9 +45695,9 @@
         "flip": false,
         "bias_cycles": 16,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 50,
-        "previous_score": 72,
+        "new_candle": false,
+        "previous_conditions": 73,
+        "previous_score": 68,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 81,
         "confirmation_progress": "1/1",
@@ -45867,7 +45923,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 11/15 conditions (73%), consensus 79%, score 68/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -45883,10 +45939,10 @@
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 71,
-        "previous_quality": 69,
-        "quality_delta": 2,
+        "previous_quality": 71,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -46623,7 +46679,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/16 conditions (38%), consensus 34%, score 35/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -46642,7 +46698,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -47035,9 +47091,9 @@
         "flip": false,
         "bias_cycles": 3,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 56,
-        "previous_score": 65,
+        "previous_score": 63,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 66,
         "confirmation_progress": "1/1",
@@ -47257,7 +47313,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 5/9 conditions (56%), consensus 51%, score 63/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -47289,14 +47345,14 @@
         "reason": "Setup dans une zone exploitable: surveiller le prix live dans la zone proposée."
       },
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 54,
-        "previous_quality": 69,
-        "quality_delta": -15,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 54,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -48033,7 +48089,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/17 conditions (24%), consensus 19%, score 16/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -48052,7 +48108,7 @@
         "previous_quality": 55,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -48484,9 +48540,9 @@
         "flip": false,
         "bias_cycles": 4,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 63,
-        "previous_score": 64,
+        "previous_score": 65,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 61,
         "confirmation_progress": "1/1",
@@ -48705,7 +48761,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 5/8 conditions (63%), consensus 55%, score 65/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -48737,14 +48793,14 @@
         "reason": "Setup dans une zone exploitable: surveiller le prix live dans la zone proposée."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 46,
-        "previous_quality": 40,
-        "quality_delta": 6,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 46,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -49563,7 +49619,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/10 conditions (50%), consensus 40%, score 28/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -49582,7 +49638,7 @@
         "previous_quality": 51,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -50043,7 +50099,7 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 63,
         "previous_score": 63,
         "previous_execution_state": "WAIT_CONFIRMATION",
@@ -50264,7 +50320,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 5/8 conditions (63%), consensus 55%, score 63/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -50303,7 +50359,7 @@
         "previous_quality": 29,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -51069,7 +51125,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/17 conditions (29%), consensus 25%, score 25/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -51088,7 +51144,7 @@
         "previous_quality": 57,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -51581,7 +51637,7 @@
         "flip": false,
         "bias_cycles": 5,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 50,
         "previous_score": 52,
         "previous_execution_state": "WAIT_CONFIRMATION",
@@ -51802,7 +51858,7 @@
         "confirmation_gate": true,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 4/8 conditions (50%), consensus 49%, score 52/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -51818,10 +51874,10 @@
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 58,
-        "previous_quality": 57,
-        "quality_delta": 1,
+        "previous_quality": 58,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -52641,7 +52697,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · PULLBACK_CONTINUATION: 8/18 conditions (44%), consensus 48%, score 64/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -52660,7 +52716,7 @@
         "previous_quality": 66,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -53144,7 +53200,7 @@
         "flip": false,
         "bias_cycles": 15,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 63,
         "previous_score": 53,
         "previous_execution_state": "WAIT_CONFIRMATION",
@@ -53365,7 +53421,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 5/8 conditions (63%), consensus 55%, score 53/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -53381,10 +53437,10 @@
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 30,
-        "previous_quality": 35,
-        "quality_delta": -5,
+        "previous_quality": 30,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -54139,7 +54195,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/10 conditions (60%), consensus 51%, score 57/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -54158,7 +54214,7 @@
         "previous_quality": 54,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -54636,9 +54692,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 60,
-        "previous_score": 70,
+        "new_candle": false,
+        "previous_conditions": 53,
+        "previous_score": 62,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 82,
         "confirmation_progress": "1/1",
@@ -54864,7 +54920,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 8/15 conditions (53%), consensus 46%, score 62/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -54896,14 +54952,14 @@
         "reason": "Setup dans une zone exploitable: surveiller le prix live dans la zone proposée."
       },
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 72,
-        "previous_quality": 90,
-        "quality_delta": -18,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 72,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -55707,7 +55763,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 7/10 conditions (70%), consensus 60%, score 61/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -55726,7 +55782,7 @@
         "previous_quality": 53,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -56008,9 +56064,9 @@
         "atr": 0.43427993459442593,
         "swingHigh": 1289.298,
         "swingLow": 1288.037,
-        "adx": 15.321493352448117,
+        "adx": 15.321602267235814,
         "plusDI": 23.874632931545634,
-        "minusDI": 19.679910383596997,
+        "minusDI": 19.679989388178605,
         "dmiAligned": true,
         "macd": 0.1102896574591341,
         "macdSignal": 0.09241762852882598,
@@ -56210,9 +56266,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 50,
-        "previous_score": 18,
+        "new_candle": false,
+        "previous_conditions": 38,
+        "previous_score": 10,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 30,
         "confirmation_progress": "1/1",
@@ -56431,7 +56487,7 @@
         "confirmation_gate": false,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 3/8 conditions (38%), consensus 31%, score 10/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -56443,14 +56499,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 53,
-        "previous_quality": 46,
-        "quality_delta": 7,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 53,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -56820,9 +56876,9 @@
         "atr": 2.1243001239969597,
         "swingHigh": 1297.173,
         "swingLow": 1285.716,
-        "adx": 19.718991003601182,
+        "adx": 19.71885046666954,
         "plusDI": 18.104835124847096,
-        "minusDI": 20.028068785080006,
+        "minusDI": 20.028074429491245,
         "dmiAligned": true,
         "macd": 0.12019366901631656,
         "macdSignal": 0.5560190483029961,
@@ -57192,7 +57248,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/11 conditions (45%), consensus 37%, score 30/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -57211,7 +57267,7 @@
         "previous_quality": 21,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -57637,9 +57693,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 50,
-        "previous_score": 32,
+        "new_candle": false,
+        "previous_conditions": 38,
+        "previous_score": 15,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 39,
         "confirmation_progress": "1/1",
@@ -57858,7 +57914,7 @@
         "confirmation_gate": false,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 3/8 conditions (38%), consensus 33%, score 15/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -57870,14 +57926,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 55,
-        "previous_quality": 76,
-        "quality_delta": -21,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 55,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -58620,7 +58676,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/10 conditions (60%), consensus 49%, score 42/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -58639,7 +58695,7 @@
         "previous_quality": 38,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -59028,9 +59084,9 @@
         "flip": false,
         "bias_cycles": 15,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 60,
-        "previous_score": 74,
+        "previous_score": 76,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -59256,7 +59312,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 9/15 conditions (60%), consensus 59%, score 76/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -59288,14 +59344,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 89,
-        "previous_quality": 76,
-        "quality_delta": 13,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 89,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -60078,7 +60134,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 14/17 conditions (82%), consensus 80%, score 89/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -60117,7 +60173,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -60606,9 +60662,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 38,
-        "previous_score": 13,
+        "new_candle": false,
+        "previous_conditions": 63,
+        "previous_score": 26,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 36,
         "confirmation_progress": "1/1",
@@ -60827,7 +60883,7 @@
         "confirmation_gate": false,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 5/8 conditions (63%), consensus 63%, score 26/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -60843,10 +60899,10 @@
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 42,
-        "previous_quality": 44,
-        "quality_delta": -2,
+        "previous_quality": 42,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -61617,7 +61673,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/10 conditions (60%), consensus 51%, score 63/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -61636,7 +61692,7 @@
         "previous_quality": 50,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -62055,9 +62111,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 67,
-        "previous_score": 84,
+        "new_candle": false,
+        "previous_conditions": 53,
+        "previous_score": 71,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -62283,7 +62339,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 8/15 conditions (53%), consensus 54%, score 71/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -62315,14 +62371,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "WEAKENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 78,
-        "previous_quality": 97,
-        "quality_delta": -19,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 78,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -63030,7 +63086,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 14/17 conditions (82%), consensus 86%, score 96/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -63069,7 +63125,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -63501,9 +63557,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 53,
-        "previous_score": 70,
+        "new_candle": false,
+        "previous_conditions": 60,
+        "previous_score": 76,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 92,
         "confirmation_progress": "1/1",
@@ -63729,7 +63785,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 9/15 conditions (60%), consensus 60%, score 76/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -63765,10 +63821,10 @@
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 74,
-        "previous_quality": 70,
-        "quality_delta": 4,
+        "previous_quality": 74,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -64500,7 +64556,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 8/17 conditions (47%), consensus 39%, score 49/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -64519,7 +64575,7 @@
         "previous_quality": 76,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -64929,9 +64985,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 63,
-        "previous_score": 64,
+        "previous_score": 65,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 64,
         "confirmation_progress": "1/1",
@@ -65150,7 +65206,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 5/8 conditions (63%), consensus 55%, score 65/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -65186,10 +65242,10 @@
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 48,
-        "previous_quality": 44,
-        "quality_delta": 4,
+        "previous_quality": 48,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -65972,7 +66028,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/10 conditions (60%), consensus 49%, score 42/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -65991,7 +66047,7 @@
         "previous_quality": 52,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -66417,18 +66473,18 @@
         ]
       },
       "trend_memory": {
-        "previous_bias": "NEUTRE",
+        "previous_bias": "SELL",
         "current_bias": "SELL",
         "previous_final": "ATTENDRE",
-        "persistence": false,
+        "persistence": true,
         "flip": false,
         "bias_cycles": 1,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 33,
-        "previous_score": 20,
+        "new_candle": false,
+        "previous_conditions": 40,
+        "previous_score": 46,
         "previous_execution_state": "WAIT_CONFIRMATION",
-        "candidate_score": 69,
+        "candidate_score": 73,
         "confirmation_progress": "1/1",
         "confirmation_cycles_required": 1
       },
@@ -66448,12 +66504,12 @@
       },
       "decision_engine": {
         "verdict": "ATTENDRE",
-        "confidence": 46,
-        "score": 46,
-        "consensus": 34,
+        "confidence": 55,
+        "score": 55,
+        "consensus": 42,
         "setup_type": "GENERIC",
-        "condition_pass_percent": 40,
-        "conditions_passed": 6,
+        "condition_pass_percent": 47,
+        "conditions_passed": 7,
         "conditions_total": 15,
         "minimum_conditions_percent": 80,
         "condition_gate": false,
@@ -66475,6 +66531,7 @@
         "active_strategies": [
           "Momentum",
           "FVG / Order Block",
+          "Trend memory",
           "Volatility control",
           "Boom/Crash guard",
           "MACD momentum alignment",
@@ -66485,7 +66542,6 @@
           "SMC structure",
           "Breakout + impulse",
           "Break & retest",
-          "Trend memory",
           "Family context confirmation",
           "ADX / DMI trend strength",
           "Donchian breakout",
@@ -66567,7 +66623,7 @@
             "name": "Trend memory",
             "weight": 12,
             "applicable": true,
-            "support": false
+            "support": true
           },
           {
             "id": "volatility",
@@ -66652,8 +66708,8 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
-        "summary": "ATTENDRE autonome · GENERIC: 6/15 conditions (40%), consensus 34%, score 46/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
+        "candle_age_minutes": 14,
+        "summary": "ATTENDRE autonome · GENERIC: 7/15 conditions (47%), consensus 42%, score 55/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
         "risk_reward": 3.6,
@@ -66664,14 +66720,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "FLIP",
+        "state": "STABLE",
         "current_side": "SELL",
-        "previous_side": "BUY",
+        "previous_side": "SELL",
         "quality": 59,
-        "previous_quality": 47,
-        "quality_delta": 12,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.147Z"
+        "previous_quality": 59,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -66715,7 +66771,7 @@
       "setup_detected": 0,
       "setup_direction": "NEUTRE",
       "final_verdict": "ATTENDRE",
-      "final_confidence": 46,
+      "final_confidence": 55,
       "timing": {
         "bias": "SELL",
         "side": "SELL",
@@ -66739,7 +66795,7 @@
       "execution": {
         "state": "WAIT_CONFIRMATION",
         "ready": false,
-        "score": 59,
+        "score": 68,
         "phase": "PULLBACK",
         "extension_atr": 0.61,
         "max_extension_atr": 1.05,
@@ -66762,19 +66818,19 @@
       },
       "execution_state": "WAIT_CONFIRMATION",
       "execution_ready": 0,
-      "execution_score": 59,
+      "execution_score": 68,
       "confirmation_source": "none",
       "score_type": "setup_readiness",
       "ai_verdict": "INDISPONIBLE",
       "ai_confidence": 0,
-      "ai_summary": "ATTENDRE autonome · GENERIC: 6/15 conditions (40%), consensus 34%, score 46/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles. Exécution: WAIT_CONFIRMATION. Biais intéressant mais maturité/structure d’entrée insuffisante pour une exécution immédiate.",
+      "ai_summary": "ATTENDRE autonome · GENERIC: 7/15 conditions (47%), consensus 42%, score 55/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles. Exécution: WAIT_CONFIRMATION. Biais intéressant mais maturité/structure d’entrée insuffisante pour une exécution immédiate.",
       "ai_confirmations": [
         "Stratégie locale: Momentum",
         "Stratégie locale: FVG / Order Block",
+        "Stratégie locale: Trend memory",
         "Stratégie locale: Volatility control",
         "Stratégie locale: Boom/Crash guard",
-        "Stratégie locale: MACD momentum alignment",
-        "Stratégie locale: HH/HL or LH/LL structure"
+        "Stratégie locale: MACD momentum alignment"
       ],
       "ai_contradictions": [
         "À renforcer: Trend following",
@@ -66848,7 +66904,7 @@
         "execution_adjustment": 0,
         "gate": "NEUTRAL",
         "strategy_adjustment": -2,
-        "strategy_samples_used": 6,
+        "strategy_samples_used": 7,
         "strategy_reliability": [
           {
             "name": "Volatility control",
@@ -66875,10 +66931,10 @@
             "avg_r": -0.063
           },
           {
-            "name": "HH/HL or LH/LL structure",
+            "name": "Trend memory",
             "samples": 150,
-            "win_rate": 27.9,
-            "avg_r": -0.078
+            "win_rate": 26.4,
+            "avg_r": -0.068
           }
         ],
         "total_confidence_adjustment": -2,
@@ -67434,7 +67490,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/17 conditions (35%), consensus 33%, score 47/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -67453,7 +67509,7 @@
         "previous_quality": 62,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -67889,9 +67945,9 @@
         "flip": false,
         "bias_cycles": 9,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 40,
-        "previous_score": 49,
+        "new_candle": false,
+        "previous_conditions": 50,
+        "previous_score": 59,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 93,
         "confirmation_progress": "1/1",
@@ -68118,7 +68174,7 @@
         "confirmation_gate": true,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · PULLBACK_CONTINUATION: 8/16 conditions (50%), consensus 53%, score 59/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -68130,14 +68186,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 75,
-        "previous_quality": 59,
-        "quality_delta": 16,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "previous_quality": 75,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -68856,7 +68912,7 @@
         "confirmation_gate": true,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 9/17 conditions (53%), consensus 55%, score 50/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -68875,7 +68931,7 @@
         "previous_quality": 76,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -69283,9 +69339,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 53,
-        "previous_score": 74,
+        "new_candle": false,
+        "previous_conditions": 60,
+        "previous_score": 80,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -69511,7 +69567,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 9/15 conditions (60%), consensus 60%, score 80/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -69543,14 +69599,14 @@
         "reason": "Setup dans une zone exploitable: surveiller le prix live dans la zone proposée."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 80,
-        "previous_quality": 72,
-        "quality_delta": 8,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "previous_quality": 80,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -70320,7 +70376,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 10/17 conditions (59%), consensus 52%, score 50/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -70339,7 +70395,7 @@
         "previous_quality": 99,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -70783,9 +70839,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 38,
-        "previous_score": 21,
+        "previous_score": 20,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 34,
         "confirmation_progress": "1/1",
@@ -71004,7 +71060,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 3/8 conditions (38%), consensus 31%, score 20/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -71020,10 +71076,10 @@
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 43,
-        "previous_quality": 48,
-        "quality_delta": -5,
+        "previous_quality": 43,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -71776,7 +71832,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/10 conditions (40%), consensus 33%, score 27/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -71795,7 +71851,7 @@
         "previous_quality": 48,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -72188,9 +72244,9 @@
         "flip": false,
         "bias_cycles": 24,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 60,
-        "previous_score": 73,
+        "new_candle": false,
+        "previous_conditions": 53,
+        "previous_score": 67,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 85,
         "confirmation_progress": "1/1",
@@ -72416,7 +72472,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 8/15 conditions (53%), consensus 46%, score 67/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -72452,10 +72508,10 @@
         "current_side": "SELL",
         "previous_side": "SELL",
         "quality": 76,
-        "previous_quality": 81,
-        "quality_delta": -5,
+        "previous_quality": 76,
+        "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -73212,7 +73268,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 9/10 conditions (90%), consensus 83%, score 88/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -73231,7 +73287,7 @@
         "previous_quality": 85,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -73638,9 +73694,9 @@
         "flip": false,
         "bias_cycles": 4,
         "bias_candle": 1797924600,
-        "new_candle": true,
+        "new_candle": false,
         "previous_conditions": 63,
-        "previous_score": 72,
+        "previous_score": 75,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 100,
         "confirmation_progress": "1/1",
@@ -73867,7 +73923,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 10/16 conditions (63%), consensus 61%, score 75/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -73899,14 +73955,14 @@
         "reason": "Prix trop étendu: attendre un retour dans la zone proposée avant toute exécution."
       },
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 81,
-        "previous_quality": 67,
-        "quality_delta": 14,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "previous_quality": 81,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -74700,7 +74756,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 9/17 conditions (53%), consensus 51%, score 63/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -74719,7 +74775,7 @@
         "previous_quality": 88,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -75186,9 +75242,9 @@
         "flip": false,
         "bias_cycles": 0,
         "bias_candle": 1797924600,
-        "new_candle": true,
-        "previous_conditions": 20,
-        "previous_score": 0,
+        "new_candle": false,
+        "previous_conditions": 40,
+        "previous_score": 28,
         "previous_execution_state": "WAIT_CONFIRMATION",
         "candidate_score": 64,
         "confirmation_progress": "1/1",
@@ -75414,7 +75470,7 @@
         "confirmation_gate": true,
         "family_gate": false,
         "freshness_gate": true,
-        "candle_age_minutes": 7,
+        "candle_age_minutes": 14,
         "summary": "ATTENDRE autonome · GENERIC: 6/15 conditions (40%), consensus 40%, score 28/100. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -75426,14 +75482,14 @@
       "projected_levels": null,
       "setup_entry_plan": null,
       "trend_change": {
-        "state": "STRENGTHENING",
+        "state": "STABLE",
         "current_side": "BUY",
         "previous_side": "BUY",
         "quality": 70,
-        "previous_quality": 26,
-        "quality_delta": 44,
-        "changed": true,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "previous_quality": 70,
+        "quality_delta": 0,
+        "changed": false,
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -76230,7 +76286,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 9/17 conditions (53%), consensus 48%, score 67/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -76249,7 +76305,7 @@
         "previous_quality": 86,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -76528,7 +76584,7 @@
         "volatilityExpansion": 1.4313080917885863,
         "ema20": 5.661651575954996,
         "ema50": 5.680499254093587,
-        "ema200": 5.708757754565126,
+        "ema200": 5.708757754563241,
         "rsi": 39.524601661998524,
         "atr": 0.014763696977930976,
         "swingHigh": 5.6915998458862305,
@@ -77375,8 +77431,8 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": false,
-        "candle_age_minutes": 232,
-        "summary": "ATTENDRE · données non fraîches: dernière bougie H1 clôturée il y a 232 min (marché fermé ou flux interrompu)."
+        "candle_age_minutes": 239,
+        "summary": "ATTENDRE · données non fraîches: dernière bougie H1 clôturée il y a 239 min (marché fermé ou flux interrompu)."
       },
       "risk": {
         "risk_reward": 3.6,
@@ -77394,7 +77450,7 @@
         "previous_quality": 69,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -77467,7 +77523,7 @@
       "score_type": "setup_readiness",
       "ai_verdict": "INDISPONIBLE",
       "ai_confidence": 0,
-      "ai_summary": "ATTENDRE · données non fraîches: dernière bougie H1 clôturée il y a 232 min (marché fermé ou flux interrompu). Exécution: WAIT_CONFIRMATION. Biais intéressant mais maturité/structure d’entrée insuffisante pour une exécution immédiate.",
+      "ai_summary": "ATTENDRE · données non fraîches: dernière bougie H1 clôturée il y a 239 min (marché fermé ou flux interrompu). Exécution: WAIT_CONFIRMATION. Biais intéressant mais maturité/structure d’entrée insuffisante pour une exécution immédiate.",
       "ai_confirmations": [
         "Stratégie locale: FVG / Order Block",
         "Stratégie locale: Confirmation 2 cycles",
@@ -77492,22 +77548,22 @@
           "xgboost": {
             "status": "low_quality",
             "direction": "NEUTRAL",
-            "probability_up": 62.8,
-            "confidence": 62.8,
-            "validation_accuracy": 52.8,
+            "probability_up": 67.2,
+            "confidence": 67.2,
+            "validation_accuracy": 52.2,
             "minimum_validation_quality": 53.0,
             "model": "XGBoost",
-            "samples": 2219
+            "samples": 2218
           },
           "lightgbm": {
             "status": "low_quality",
             "direction": "NEUTRAL",
-            "probability_up": 66.2,
-            "confidence": 66.2,
-            "validation_accuracy": 51.4,
+            "probability_up": 66.3,
+            "confidence": 66.3,
+            "validation_accuracy": 52.1,
             "minimum_validation_quality": 53.0,
             "model": "LightGBM",
-            "samples": 2219
+            "samples": 2218
           },
           "chronos2": {
             "status": "pending",
@@ -78527,7 +78583,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/9 conditions (67%), consensus 55%, score 46/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -78546,7 +78602,7 @@
         "previous_quality": 66,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -79701,7 +79757,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/10 conditions (50%), consensus 43%, score 31/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -79720,7 +79776,7 @@
         "previous_quality": 29,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -80859,8 +80915,8 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": false,
-        "candle_age_minutes": 524,
-        "summary": "ATTENDRE · données non fraîches: dernière bougie H1 clôturée il y a 524 min (marché fermé ou flux interrompu)."
+        "candle_age_minutes": 531,
+        "summary": "ATTENDRE · données non fraîches: dernière bougie H1 clôturée il y a 531 min (marché fermé ou flux interrompu)."
       },
       "risk": {
         "risk_reward": 3.6,
@@ -80878,7 +80934,7 @@
         "previous_quality": 78,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -80955,7 +81011,7 @@
       "score_type": "setup_readiness",
       "ai_verdict": "INDISPONIBLE",
       "ai_confidence": 0,
-      "ai_summary": "ATTENDRE · données non fraîches: dernière bougie H1 clôturée il y a 524 min (marché fermé ou flux interrompu). Exécution: WAIT_CONFIRMATION. Biais intéressant mais maturité/structure d’entrée insuffisante pour une exécution immédiate.",
+      "ai_summary": "ATTENDRE · données non fraîches: dernière bougie H1 clôturée il y a 531 min (marché fermé ou flux interrompu). Exécution: WAIT_CONFIRMATION. Biais intéressant mais maturité/structure d’entrée insuffisante pour une exécution immédiate.",
       "ai_confirmations": [
         "Stratégie locale: FVG / Order Block",
         "Stratégie locale: Confirmation 2 cycles",
@@ -82040,7 +82096,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 6/9 conditions (67%), consensus 60%, score 71/100, confirmation 1/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -82059,7 +82115,7 @@
         "previous_quality": 82,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -83225,7 +83281,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/17 conditions (24%), consensus 22%, score 38/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -83244,7 +83300,7 @@
         "previous_quality": 38,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -84361,7 +84417,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/9 conditions (56%), consensus 46%, score 34/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -84380,7 +84436,7 @@
         "previous_quality": 27,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -85519,7 +85575,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 9/17 conditions (53%), consensus 60%, score 71/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -85538,7 +85594,7 @@
         "previous_quality": 68,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.266Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -86733,7 +86789,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/9 conditions (44%), consensus 36%, score 22/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -86752,7 +86808,7 @@
         "previous_quality": 23,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -87915,7 +87971,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 11/16 conditions (69%), consensus 76%, score 88/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -87954,7 +88010,7 @@
         "previous_quality": 100,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -89119,7 +89175,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 3/10 conditions (30%), consensus 28%, score 0/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -89138,7 +89194,7 @@
         "previous_quality": 55,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -90275,7 +90331,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/9 conditions (44%), consensus 43%, score 21/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -90294,7 +90350,7 @@
         "previous_quality": 40,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -91499,7 +91555,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/16 conditions (31%), consensus 25%, score 19/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -91518,7 +91574,7 @@
         "previous_quality": 38,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -92687,7 +92743,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/10 conditions (40%), consensus 33%, score 21/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -92706,7 +92762,7 @@
         "previous_quality": 22,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -93909,7 +93965,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/16 conditions (31%), consensus 26%, score 23/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -93928,7 +93984,7 @@
         "previous_quality": 55,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -95097,7 +95153,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/10 conditions (50%), consensus 43%, score 29/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -95116,7 +95172,7 @@
         "previous_quality": 31,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -96283,7 +96339,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/9 conditions (56%), consensus 46%, score 33/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -96302,7 +96358,7 @@
         "previous_quality": 39,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -97470,7 +97526,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/9 conditions (44%), consensus 36%, score 27/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -97489,7 +97545,7 @@
         "previous_quality": 32,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -98630,7 +98686,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/9 conditions (44%), consensus 36%, score 26/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -98649,7 +98705,7 @@
         "previous_quality": 32,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -99844,7 +99900,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · PULLBACK_CONTINUATION: 6/17 conditions (35%), consensus 43%, score 44/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -99863,7 +99919,7 @@
         "previous_quality": 47,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -101063,7 +101119,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 4/9 conditions (44%), consensus 36%, score 28/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -101082,7 +101138,7 @@
         "previous_quality": 46,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -102252,7 +102308,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · PULLBACK_CONTINUATION: 8/18 conditions (44%), consensus 50%, score 62/100, confirmation 1/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -102271,7 +102327,7 @@
         "previous_quality": 57,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -103450,7 +103506,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 3/17 conditions (18%), consensus 15%, score 12/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -103469,7 +103525,7 @@
         "previous_quality": 37,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -104612,7 +104668,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/17 conditions (29%), consensus 25%, score 16/100, confirmation 0/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -104631,7 +104687,7 @@
         "previous_quality": 62,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -104750,22 +104806,22 @@
           "xgboost": {
             "status": "ok",
             "direction": "SELL",
-            "probability_up": 41.1,
-            "confidence": 58.9,
-            "validation_accuracy": 54.6,
+            "probability_up": 43.6,
+            "confidence": 56.4,
+            "validation_accuracy": 53.1,
             "minimum_validation_quality": 53.0,
             "model": "XGBoost",
-            "samples": 3082
+            "samples": 3081
           },
           "lightgbm": {
             "status": "low_quality",
             "direction": "NEUTRAL",
-            "probability_up": 35.9,
-            "confidence": 64.1,
-            "validation_accuracy": 52.4,
+            "probability_up": 38.5,
+            "confidence": 61.5,
+            "validation_accuracy": 49.8,
             "minimum_validation_quality": 53.0,
             "model": "LightGBM",
-            "samples": 3082
+            "samples": 3081
           },
           "chronos2": {
             "status": "pending",
@@ -104785,9 +104841,9 @@
           "reliable_models": 1,
           "directional_models": 1,
           "neutral_models": 0,
-          "mean_confidence": 58.9,
+          "mean_confidence": 56.4,
           "buy_weight": 0.0,
-          "sell_weight": 0.568
+          "sell_weight": 0.547
         },
         "qwen_local": {
           "status": "browser_optional",
@@ -105769,7 +105825,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 9/17 conditions (53%), consensus 60%, score 77/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -105788,7 +105844,7 @@
         "previous_quality": 81,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -106969,7 +107025,7 @@
         "confirmation_gate": true,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · BREAKOUT_CONTINUATION: 10/16 conditions (63%), consensus 68%, score 67/100, confirmation 2/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -106988,7 +107044,7 @@
         "previous_quality": 90,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "SELL",
@@ -108170,7 +108226,7 @@
         "confirmation_gate": false,
         "family_gate": true,
         "freshness_gate": true,
-        "candle_age_minutes": 52,
+        "candle_age_minutes": 59,
         "summary": "ATTENDRE autonome · GENERIC: 5/16 conditions (31%), consensus 31%, score 50/100, confirmation 1/2. Seuils swing: 84/100, consensus 72%, 80% des conditions, H1/H4/D1 alignés et 2 cycles."
       },
       "risk": {
@@ -108189,7 +108245,7 @@
         "previous_quality": 51,
         "quality_delta": 0,
         "changed": false,
-        "checked_at": "2026-12-22T07:51:53.148Z"
+        "checked_at": "2026-12-22T07:59:29.267Z"
       },
       "apa": {
         "trend_side": "BUY",
@@ -108309,22 +108365,22 @@
           "xgboost": {
             "status": "low_quality",
             "direction": "NEUTRAL",
-            "probability_up": 49.7,
-            "confidence": 50.3,
-            "validation_accuracy": 51.2,
+            "probability_up": 50.5,
+            "confidence": 50.5,
+            "validation_accuracy": 48.2,
             "minimum_validation_quality": 53.0,
             "model": "XGBoost",
-            "samples": 3083
+            "samples": 3082
           },
           "lightgbm": {
             "status": "low_quality",
             "direction": "NEUTRAL",
-            "probability_up": 49.9,
-            "confidence": 50.1,
-            "validation_accuracy": 49.4,
+            "probability_up": 50.0,
+            "confidence": 50.0,
+            "validation_accuracy": 48.0,
             "minimum_validation_quality": 53.0,
             "model": "LightGBM",
-            "samples": 3083
+            "samples": 3082
           },
           "chronos2": {
             "status": "pending",
@@ -108414,12 +108470,12 @@
       "TimesFM 2.5 200M"
     ],
     "browser_advisor": "Qwen3-0.6B via WebLLM",
-    "foundation_ran": true,
+    "foundation_ran": false,
     "connection_mode": "core_every_cycle_foundation_top_candidates",
     "configured_models": 4,
     "policy": "Core models assess every market; foundation models refresh the strongest candidates. Only fresh, reliable votes enter consensus."
   },
-  "model_ensemble_updated_at": "2026-12-22T07:56:45.312197Z",
+  "model_ensemble_updated_at": "2026-12-22T08:01:14.810094Z",
   "adaptive_learning": {
     "version": "Sera Adaptive Evidence v1.1",
     "records": 600,
@@ -108430,7 +108486,7 @@
   },
   "live_precision": {
     "version": "Sera Adaptive Evidence v1.1",
-    "updated_at": "2026-12-22T07:56:46.735070Z",
+    "updated_at": "2026-12-22T08:01:15.341402Z",
     "rules": {
       "min_episodes": 12,
       "max_avg_r": -0.25,
