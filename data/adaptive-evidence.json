@@ -1,45 +1,7 @@
 {
   "version": "Sera Adaptive Evidence v1.1",
-  "updated_at": "2026-12-23T22:07:46.124005Z",
+  "updated_at": "2026-12-23T22:18:15.344319Z",
   "records": [
-    {
-      "key": "BOOM500:day|1796582700|BUY",
-      "id": "BOOM500:day",
-      "market": "Boom 500 Index",
-      "symbol": "BOOM500",
-      "mode": "day",
-      "direction": "BUY",
-      "opened_epoch": 1796582700,
-      "setup_type": "GENERIC",
-      "regime": "TRANSITION",
-      "confidence": 96,
-      "execution_score": 77.0,
-      "active_strategies": [
-        "SMC structure",
-        "Momentum",
-        "Trend memory",
-        "Volatility control",
-        "Boom/Crash guard",
-        "Family context confirmation",
-        "HH/HL or LH/LL structure"
-      ],
-      "levels": {
-        "entry": 6064.337,
-        "sl": 6001.962,
-        "tp1": 6157.8995,
-        "tp2": 6214.037,
-        "tp3": 6288.887000000001,
-        "tp4": 6363.737,
-        "tp5": 6438.587
-      },
-      "status": "resolved",
-      "created_at": "2026-12-06T19:13:46.452847Z",
-      "max_stage": 0,
-      "last_epoch": 1796614200,
-      "result": "LOSS",
-      "r": -1.0,
-      "resolved_epoch": 1796615100
-    },
     {
       "key": "1HZ30V:day|1796582700|SELL",
       "id": "1HZ30V:day",
@@ -23958,18 +23920,43 @@
       "created_at": "2026-12-23T21:22:07.942473Z",
       "max_stage": 0,
       "last_epoch": 1798062300
+    },
+    {
+      "key": "JD25:day|1798062300|SELL",
+      "id": "JD25:day",
+      "market": "Jump 25 Index",
+      "symbol": "JD25",
+      "mode": "day",
+      "direction": "SELL",
+      "opened_epoch": 1798062300,
+      "setup_type": "GENERIC",
+      "regime": "TRANSITION",
+      "confidence": 96,
+      "execution_score": 77.0,
+      "active_strategies": [
+        "SMC structure",
+        "Momentum",
+        "FVG / Order Block",
+        "Trend memory",
+        "Volatility control",
+        "Boom/Crash guard",
+        "Family context confirmation",
+        "HH/HL or LH/LL structure"
+      ],
+      "levels": {
+        "entry": 123069.05,
+        "sl": 124548.57,
+        "tp1": 120849.76999999999,
+        "tp2": 119518.20199999999,
+        "tp3": 117742.77799999999,
+        "tp4": 115967.35399999998,
+        "tp5": 114191.92999999998
+      },
+      "status": "open",
+      "created_at": "2026-12-23T22:18:15.232621Z"
     }
   ],
   "profiles": {
-    "Boom 500 Index|day|GENERIC|TRANSITION": {
-      "samples": 1,
-      "decisive_samples": 1,
-      "win_rate": 0.0,
-      "avg_r": -1.0,
-      "losses": 1,
-      "breakeven_or_flat": 0,
-      "wins": 0
-    },
     "Volatility 30 (1s) Index|day|GENERIC|TRANSITION": {
       "samples": 8,
       "decisive_samples": 7,
@@ -25376,17 +25363,17 @@
     }
   },
   "strategy_profiles": {
-    "SMC structure": {
-      "samples": 150,
-      "decisive_samples": 104,
-      "win_rate": 25.0,
-      "avg_r": -0.1
-    },
     "Momentum": {
       "samples": 150,
       "decisive_samples": 106,
       "win_rate": 24.5,
       "avg_r": -0.133
+    },
+    "FVG / Order Block": {
+      "samples": 150,
+      "decisive_samples": 106,
+      "win_rate": 28.3,
+      "avg_r": -0.033
     },
     "Trend memory": {
       "samples": 150,
@@ -25418,11 +25405,11 @@
       "win_rate": 26.5,
       "avg_r": -0.092
     },
-    "FVG / Order Block": {
+    "SMC structure": {
       "samples": 150,
-      "decisive_samples": 106,
-      "win_rate": 28.3,
-      "avg_r": -0.033
+      "decisive_samples": 104,
+      "win_rate": 25.0,
+      "avg_r": -0.1
     },
     "Trend following": {
       "samples": 134,
@@ -25486,17 +25473,6 @@
     }
   },
   "live_precision": {
-    "Boom|BUY|day": {
-      "family": "Boom",
-      "direction": "BUY",
-      "mode": "day",
-      "episodes": 31,
-      "win_pct": 19.4,
-      "loss_pct": 54.8,
-      "avg_r": -0.103,
-      "t": -0.44,
-      "status": "ACTIF"
-    },
     "Volatility|SELL|day": {
       "family": "Volatility",
       "direction": "SELL",
@@ -25540,6 +25516,17 @@
       "avg_r": -1.0,
       "t": -9.9,
       "status": "APPRENTISSAGE"
+    },
+    "Boom|BUY|day": {
+      "family": "Boom",
+      "direction": "BUY",
+      "mode": "day",
+      "episodes": 30,
+      "win_pct": 20.0,
+      "loss_pct": 53.3,
+      "avg_r": -0.073,
+      "t": -0.3,
+      "status": "ACTIF"
     },
     "Volatility|BUY|day": {
       "family": "Volatility",
