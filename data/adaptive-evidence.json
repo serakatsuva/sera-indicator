@@ -1,45 +1,7 @@
 {
   "version": "Sera Adaptive Evidence v1.1",
-  "updated_at": "2026-12-23T17:23:14.275448Z",
+  "updated_at": "2026-12-23T17:29:10.678202Z",
   "records": [
-    {
-      "key": "CRASH150N:day|1796558400|SELL",
-      "id": "CRASH150N:day",
-      "market": "Crash 150 Index",
-      "symbol": "CRASH150N",
-      "mode": "day",
-      "direction": "SELL",
-      "opened_epoch": 1796558400,
-      "setup_type": "GENERIC",
-      "regime": "TRANSITION",
-      "confidence": 95,
-      "execution_score": 98.0,
-      "active_strategies": [
-        "SMC structure",
-        "Momentum",
-        "FVG / Order Block",
-        "Trend memory",
-        "Volatility control",
-        "Boom/Crash guard",
-        "Family context confirmation"
-      ],
-      "levels": {
-        "entry": 9407.56661,
-        "sl": 9422.69493,
-        "tp1": 9384.87413,
-        "tp2": 9371.258642,
-        "tp3": 9353.104658,
-        "tp4": 9334.950674000002,
-        "tp5": 9316.796690000001
-      },
-      "status": "resolved",
-      "created_at": "2026-12-06T12:26:10.306100Z",
-      "max_stage": 1,
-      "last_epoch": 1796601600,
-      "result": "BREAKEVEN",
-      "r": 0.0,
-      "resolved_epoch": 1796602500
-    },
     {
       "key": "CRASH300N:day|1796561100|SELL",
       "id": "CRASH300N:day",
@@ -23968,18 +23930,42 @@
       "created_at": "2026-12-23T17:16:42.360279Z",
       "max_stage": 0,
       "last_epoch": 1798045200
+    },
+    {
+      "key": "JD25:day|1798045200|BUY",
+      "id": "JD25:day",
+      "market": "Jump 25 Index",
+      "symbol": "JD25",
+      "mode": "day",
+      "direction": "BUY",
+      "opened_epoch": 1798045200,
+      "setup_type": "GENERIC",
+      "regime": "TRANSITION",
+      "confidence": 94,
+      "execution_score": 98.0,
+      "active_strategies": [
+        "SMC structure",
+        "Momentum",
+        "FVG / Order Block",
+        "Trend memory",
+        "Volatility control",
+        "Boom/Crash guard",
+        "Family context confirmation"
+      ],
+      "levels": {
+        "entry": 124089.4,
+        "sl": 123383.28,
+        "tp1": 125148.57999999999,
+        "tp2": 125784.08799999999,
+        "tp3": 126631.43199999997,
+        "tp4": 127478.77599999997,
+        "tp5": 128326.11999999997
+      },
+      "status": "open",
+      "created_at": "2026-12-23T17:29:10.585871Z"
     }
   ],
   "profiles": {
-    "Crash 150 Index|day|GENERIC|TRANSITION": {
-      "samples": 12,
-      "decisive_samples": 9,
-      "win_rate": 33.3,
-      "avg_r": -0.125,
-      "losses": 6,
-      "breakeven_or_flat": 3,
-      "wins": 3
-    },
     "Crash 300 Index|day|BREAKOUT_CONTINUATION|TRENDING": {
       "samples": 1,
       "decisive_samples": 1,
@@ -24312,6 +24298,15 @@
       "losses": 11,
       "breakeven_or_flat": 2,
       "wins": 1
+    },
+    "Crash 150 Index|day|GENERIC|TRANSITION": {
+      "samples": 11,
+      "decisive_samples": 9,
+      "win_rate": 33.3,
+      "avg_r": -0.136,
+      "losses": 6,
+      "breakeven_or_flat": 2,
+      "wins": 3
     },
     "Volatility 15 (1s) Index|day|BREAKOUT_CONTINUATION|TRENDING": {
       "samples": 4,
@@ -25395,11 +25390,23 @@
     }
   },
   "strategy_profiles": {
+    "Trend following": {
+      "samples": 137,
+      "decisive_samples": 91,
+      "win_rate": 20.9,
+      "avg_r": -0.188
+    },
     "SMC structure": {
       "samples": 150,
       "decisive_samples": 103,
       "win_rate": 26.2,
       "avg_r": -0.085
+    },
+    "Breakout + impulse": {
+      "samples": 150,
+      "decisive_samples": 89,
+      "win_rate": 21.3,
+      "avg_r": -0.165
     },
     "Momentum": {
       "samples": 150,
@@ -25436,18 +25443,6 @@
       "decisive_samples": 107,
       "win_rate": 28.0,
       "avg_r": -0.027
-    },
-    "Trend following": {
-      "samples": 137,
-      "decisive_samples": 91,
-      "win_rate": 20.9,
-      "avg_r": -0.188
-    },
-    "Breakout + impulse": {
-      "samples": 150,
-      "decisive_samples": 89,
-      "win_rate": 21.3,
-      "avg_r": -0.165
     },
     "MACD momentum alignment": {
       "samples": 150,
@@ -25509,10 +25504,10 @@
       "family": "Crash",
       "direction": "SELL",
       "mode": "day",
-      "episodes": 93,
-      "win_pct": 18.3,
-      "loss_pct": 57.0,
-      "avg_r": -0.125,
+      "episodes": 92,
+      "win_pct": 18.5,
+      "loss_pct": 57.6,
+      "avg_r": -0.126,
       "t": -0.9,
       "status": "ACTIF"
     },
