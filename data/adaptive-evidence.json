@@ -1,45 +1,7 @@
 {
   "version": "Sera Adaptive Evidence v1.1",
-  "updated_at": "2026-12-28T08:08:19.158264Z",
+  "updated_at": "2026-12-28T08:16:25.905299Z",
   "records": [
-    {
-      "key": "R_10:day|1796910300|SELL",
-      "id": "R_10:day",
-      "market": "Volatility 10 Index",
-      "symbol": "R_10",
-      "mode": "day",
-      "direction": "SELL",
-      "opened_epoch": 1796910300,
-      "setup_type": "GENERIC",
-      "regime": "TRANSITION",
-      "confidence": 94,
-      "execution_score": 87.0,
-      "active_strategies": [
-        "SMC structure",
-        "Momentum",
-        "Trend memory",
-        "Volatility control",
-        "Boom/Crash guard",
-        "Family context confirmation",
-        "HH/HL or LH/LL structure"
-      ],
-      "levels": {
-        "entry": 4958.069,
-        "sl": 4986.638,
-        "tp1": 4915.215500000001,
-        "tp2": 4889.503400000001,
-        "tp3": 4855.220600000002,
-        "tp4": 4820.937800000002,
-        "tp5": 4786.655000000003
-      },
-      "status": "resolved",
-      "created_at": "2026-12-10T14:04:50.026548Z",
-      "max_stage": 0,
-      "last_epoch": 1797082200,
-      "result": "TIMEOUT_FLAT",
-      "r": 0.0,
-      "resolved_epoch": 1797083100
-    },
     {
       "key": "WLDAUD:day|1796913900|SELL",
       "id": "WLDAUD:day",
@@ -24031,18 +23993,42 @@
       "created_at": "2026-12-28T07:22:21.437367Z",
       "max_stage": 0,
       "last_epoch": 1798443900
+    },
+    {
+      "key": "CRASH600:day|1798443900|SELL",
+      "id": "CRASH600:day",
+      "market": "Crash 600 Index",
+      "symbol": "CRASH600",
+      "mode": "day",
+      "direction": "SELL",
+      "opened_epoch": 1798443900,
+      "setup_type": "GENERIC",
+      "regime": "TRANSITION",
+      "confidence": 94,
+      "execution_score": 77.0,
+      "active_strategies": [
+        "SMC structure",
+        "Momentum",
+        "FVG / Order Block",
+        "Trend memory",
+        "Volatility control",
+        "Boom/Crash guard",
+        "HH/HL or LH/LL structure"
+      ],
+      "levels": {
+        "entry": 19540.473,
+        "sl": 19789.394,
+        "tp1": 19167.091500000002,
+        "tp2": 18943.062600000005,
+        "tp3": 18644.357400000008,
+        "tp4": 18345.652200000008,
+        "tp5": 18046.94700000001
+      },
+      "status": "open",
+      "created_at": "2026-12-28T08:16:25.804204Z"
     }
   ],
   "profiles": {
-    "Volatility 10 Index|day|GENERIC|TRANSITION": {
-      "samples": 10,
-      "decisive_samples": 7,
-      "win_rate": 28.6,
-      "avg_r": 0.22,
-      "losses": 5,
-      "breakeven_or_flat": 3,
-      "wins": 2
-    },
     "AUD Basket|day|GENERIC|TRANSITION": {
       "samples": 6,
       "decisive_samples": 4,
@@ -24519,6 +24505,15 @@
       "losses": 9,
       "breakeven_or_flat": 4,
       "wins": 1
+    },
+    "Volatility 10 Index|day|GENERIC|TRANSITION": {
+      "samples": 9,
+      "decisive_samples": 7,
+      "win_rate": 28.6,
+      "avg_r": 0.244,
+      "losses": 5,
+      "breakeven_or_flat": 2,
+      "wins": 2
     },
     "Crash 600 Index|day|BREAKOUT_CONTINUATION|TRANSITION": {
       "samples": 1,
@@ -25443,6 +25438,12 @@
       "win_rate": 20.8,
       "avg_r": -0.193
     },
+    "FVG / Order Block": {
+      "samples": 150,
+      "decisive_samples": 98,
+      "win_rate": 22.4,
+      "avg_r": -0.167
+    },
     "Trend memory": {
       "samples": 150,
       "decisive_samples": 101,
@@ -25472,12 +25473,6 @@
       "decisive_samples": 95,
       "win_rate": 21.1,
       "avg_r": -0.194
-    },
-    "FVG / Order Block": {
-      "samples": 150,
-      "decisive_samples": 98,
-      "win_rate": 22.4,
-      "avg_r": -0.167
     },
     "Breakout + impulse": {
       "samples": 150,
@@ -25541,17 +25536,6 @@
     }
   },
   "live_precision": {
-    "Volatility|SELL|day": {
-      "family": "Volatility",
-      "direction": "SELL",
-      "mode": "day",
-      "episodes": 131,
-      "win_pct": 13.7,
-      "loss_pct": 55.0,
-      "avg_r": -0.287,
-      "t": -3.25,
-      "status": "BLOQUÉ"
-    },
     "Basket|SELL|day": {
       "family": "Basket",
       "direction": "SELL",
@@ -25583,6 +25567,17 @@
       "loss_pct": 63.3,
       "avg_r": -0.406,
       "t": -2.61,
+      "status": "BLOQUÉ"
+    },
+    "Volatility|SELL|day": {
+      "family": "Volatility",
+      "direction": "SELL",
+      "mode": "day",
+      "episodes": 130,
+      "win_pct": 13.8,
+      "loss_pct": 55.4,
+      "avg_r": -0.289,
+      "t": -3.25,
       "status": "BLOQUÉ"
     },
     "Range Break|SELL|day": {
