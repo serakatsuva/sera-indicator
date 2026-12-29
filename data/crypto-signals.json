@@ -1,13 +1,13 @@
 {
  "schema": "sera-crypto-v1",
- "updated_at": "2026-12-29T01:54:07.752Z",
+ "updated_at": "2026-12-29T09:36:16.768Z",
  "rule": "strict",
  "note": "Score moteur non calibré. Mesure : voir research/crypto_backtest.cjs (ETH 1 an : 62 trades, 50 % gagnants, -0,06 R/trade avant frais).",
  "markets": [
   {
    "symbol": "cryBTCUSD",
    "name": "BTC/USD",
-   "price": 48983.986,
+   "price": 48715.98,
    "verdict": "ATTENDRE",
    "side": "NEUTRE",
    "score": 0,
@@ -20,21 +20,21 @@
    "detail": {
     "lines": [
      "D1 baissier (ADX 34, tendance forte).",
-     "H4 haussier (ADX 35, tendance forte).",
-     "H1 sans tendance claire · RSI 73 (surachat).",
-     "Volatilité : ATR H1 = 0.71 % du prix, ATR H4 = 1.40 %.",
-     "Résistance proche 49567.6 (+1.33 %).",
-     "Support proche 48655.1 (-0.54 %).",
-     "Variation 24 h : -0.54 %."
+     "H4 haussier (ADX 20, tendance faible).",
+     "H1 sans tendance claire · RSI 56 (momentum haussier).",
+     "Volatilité : ATR H1 = 0.72 % du prix, ATR H4 = 1.48 %.",
+     "Résistance proche 48699.6 (+0.04 %).",
+     "Support proche 48655.1 (-0.05 %).",
+     "Variation 24 h : +1.01 %."
     ],
     "support": 48655.054,
-    "resistance": 49567.622
+    "resistance": 48699.619
    }
   },
   {
    "symbol": "cryETHUSD",
    "name": "ETH/USD",
-   "price": 1573.695,
+   "price": 1561.005,
    "verdict": "ATTENDRE",
    "side": "NEUTRE",
    "score": 0,
@@ -47,12 +47,12 @@
    "detail": {
     "lines": [
      "D1 sans tendance claire (ADX 35, tendance forte).",
-     "H4 sans tendance claire (ADX 24, tendance modérée).",
-     "H1 sans tendance claire · RSI 73 (surachat).",
-     "Volatilité : ATR H1 = 0.79 % du prix, ATR H4 = 1.51 %.",
-     "Résistance proche 1582.29 (+0.87 %).",
-     "Support proche 1552.14 (-1.05 %).",
-     "Variation 24 h : -0.43 %."
+     "H4 sans tendance claire (ADX 16, tendance faible).",
+     "H1 sans tendance claire · RSI 61 (momentum haussier).",
+     "Volatilité : ATR H1 = 0.86 % du prix, ATR H4 = 1.63 %.",
+     "Résistance proche 1582.29 (+1.41 %).",
+     "Support proche 1552.14 (-0.52 %).",
+     "Variation 24 h : +1.77 %."
     ],
     "support": 1552.145,
     "resistance": 1582.2935
@@ -61,52 +61,63 @@
   {
    "symbol": "cryLTCUSD",
    "name": "LTC/USD",
-   "price": 39.855,
-   "verdict": "ATTENDRE",
-   "side": "NEUTRE",
-   "score": 0,
-   "reason": "H1, H4 et D1 ne vont pas dans le même sens",
+   "price": 39.955,
+   "verdict": "SELL",
+   "side": "SELL",
+   "score": 73,
+   "reason": "H1, H4 et D1 alignés, repli H1 validé",
    "tf": {
     "h1": -1,
-    "h4": 0,
+    "h4": -1,
     "d1": -1
    },
    "detail": {
     "lines": [
      "D1 baissier (ADX 21, tendance modérée).",
-     "H4 sans tendance claire (ADX 38, tendance forte).",
-     "H1 baissier · RSI 39 (momentum baissier).",
-     "Volatilité : ATR H1 = 1.08 % du prix, ATR H4 = 1.78 %.",
-     "Résistance proche 40.6450 (+2.50 %).",
-     "Support proche 39.4750 (-0.45 %).",
-     "Variation 24 h : -4.87 %."
+     "H4 baissier (ADX 31, tendance forte).",
+     "H1 baissier · RSI 55 (momentum haussier).",
+     "Volatilité : ATR H1 = 0.90 % du prix, ATR H4 = 1.82 %.",
+     "Résistance proche 40.6450 (+2.06 %).",
+     "Support proche 39.6750 (-0.38 %).",
+     "Variation 24 h : -1.82 %."
     ],
-    "support": 39.475,
+    "support": 39.675,
     "resistance": 40.645
-   }
+   },
+   "entry": 39.825,
+   "sl": 40.43517857142858,
+   "tp1": 39.214821428571426,
+   "tp2": 38.60464285714285,
+   "tp3": 37.99446428571427,
+   "risk": 0.6101785714285768,
+   "rr": 2,
+   "atr": 0.3589285714285718,
+   "rsi": 55.303030303030326,
+   "adxD1": 20.543493700481903,
+   "adxH4": 30.87913977004682
   },
   {
    "symbol": "cryXRPUSD",
    "name": "XRP/USD",
-   "price": 0.7696,
+   "price": 0.7612,
    "verdict": "ATTENDRE",
    "side": "NEUTRE",
    "score": 0,
    "reason": "H1, H4 et D1 ne vont pas dans le même sens",
    "tf": {
     "h1": -1,
-    "h4": 0,
+    "h4": -1,
     "d1": 0
    },
    "detail": {
     "lines": [
      "D1 sans tendance claire (ADX 35, tendance forte).",
-     "H4 sans tendance claire (ADX 48, tendance forte).",
+     "H4 baissier (ADX 31, tendance forte).",
      "H1 baissier · RSI 50 (neutre).",
-     "Volatilité : ATR H1 = 0.73 % du prix, ATR H4 = 1.46 %.",
-     "Résistance proche 0.787700 (+2.62 %).",
-     "Support proche 0.760200 (-0.96 %).",
-     "Variation 24 h : -2.76 %."
+     "Volatilité : ATR H1 = 0.75 % du prix, ATR H4 = 1.56 %.",
+     "Résistance proche 0.787700 (+3.36 %).",
+     "Support proche 0.760200 (-0.25 %).",
+     "Variation 24 h : -0.85 %."
     ],
     "support": 0.7602,
     "resistance": 0.7877
@@ -115,25 +126,25 @@
   {
    "symbol": "cryBNBUSD",
    "name": "BNB/USD",
-   "price": 461.855,
+   "price": 463.505,
    "verdict": "ATTENDRE",
    "side": "NEUTRE",
    "score": 0,
    "reason": "H1, H4 et D1 ne vont pas dans le même sens",
    "tf": {
-    "h1": -1,
+    "h1": 0,
     "h4": 0,
     "d1": 0
    },
    "detail": {
     "lines": [
      "D1 sans tendance claire (ADX 37, tendance forte).",
-     "H4 sans tendance claire (ADX 29, tendance modérée).",
-     "H1 baissier · RSI 70 (surachat).",
-     "Volatilité : ATR H1 = 0.58 % du prix, ATR H4 = 1.16 %.",
-     "Résistance proche 467.178 (+1.21 %).",
-     "Support proche 458.795 (-0.61 %).",
-     "Variation 24 h : -0.74 %."
+     "H4 sans tendance claire (ADX 13, tendance faible).",
+     "H1 sans tendance claire · RSI 65 (momentum haussier).",
+     "Volatilité : ATR H1 = 0.56 % du prix, ATR H4 = 1.19 %.",
+     "Résistance proche 467.178 (+0.94 %).",
+     "Support proche 458.795 (-0.87 %).",
+     "Variation 24 h : +1.77 %."
     ],
     "support": 458.795,
     "resistance": 467.178
